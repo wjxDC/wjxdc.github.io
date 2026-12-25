@@ -218,32 +218,6 @@ img {
 	margin-top: 0;
 }
 
-.table_of_contents-item {
-	display: block;
-	font-size: 0.875rem;
-	line-height: 1.3;
-	padding-inline: 0.125rem;
-	padding-block: 0.375rem;
-}
-
-.table_of_contents-indent-1 {
-	margin-left: 1.5rem;
-}
-
-.table_of_contents-indent-2 {
-	margin-left: 3rem;
-}
-
-.table_of_contents-indent-3 {
-	margin-left: 4.5rem;
-}
-
-.table_of_contents-link {
-	text-decoration: none;
-	opacity: 0.7;
-	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
-}
-
 table,
 th,
 td {
@@ -806,21 +780,6 @@ blockquote.quote-large {
 @media print { #image-viewer { display: none !important; } }
 </style>
 
-<style id="article-toc-style">
-#article-toc { margin: 0 0 2rem; padding: 20px 24px; border: 1px solid rgba(55,53,47,.1); border-radius: 8px; background: #faf9f6; white-space: normal; }
-#article-toc .toc-title { margin-bottom: 10px; font-size: 1rem; font-weight: 600; }
-#article-toc ol { margin: 0; padding: 0; list-style: none; }
-#article-toc li { margin: 0; padding: 0; }
-#article-toc li > ol { margin-left: 1.25rem; border-left: 1px solid rgba(55,53,47,.12); padding-left: .75rem; }
-#article-toc a { display: block; width: fit-content; max-width: 100%; padding: 4px 0; font-size: .9rem; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
-#article-toc > ol > li > a { font-weight: 600; }
-#article-toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
-#article-toc a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
-.page-body :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 24px; }
-@media screen and (max-width: 600px) { #article-toc { padding: 16px 18px; } }
-@media print { #article-toc { break-inside: avoid; } }
-</style>
-
 <style>
 @media screen and (max-width: 940px) {
   body {padding: 0 20px; margin: 24px auto; overflow-wrap: anywhere}
@@ -836,7 +795,126 @@ blockquote.quote-large {
   .article-table .simple-table {min-width: 640px}
   .image img {height:auto}
 }
-</style><link rel="icon" href="../cat.svg"><style>.page-title > span {display: inline-block} @media screen and (max-width: 360px) {.page-title {font-size: 7.7vw}}</style></head><body><article id="415ca81d-39fe-8031-99a6-c5ab12e497eb" class="page sans"><header><h1 class="page-title" dir="auto"><span>求生之路敌人AI</span><span>设计拆解分析</span></h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="article-toc" aria-label="目录"><div class="toc-title">目录</div><ol><li><a href="#415ca81d-39fe-8046-94be-d1b4b7fd476f">总览</a></li><li><a href="#415ca81d-39fe-8002-aba0-f611005a3493">黄金法则</a></li><li><a href="#415ca81d-39fe-80b9-b8a8-c8b26d1a8535">敌人种类及其行为</a><ol><li><a href="#415ca81d-39fe-80ef-8c09-d870ed017d2f">普通感染者</a><ol><li><a href="#415ca81d-39fe-803b-b09c-dfc15d5052d9">行为拆解</a></li></ol></li><li><a href="#415ca81d-39fe-80c4-adce-d65c7463e5a1">特殊感染者</a><ol><li><a href="#415ca81d-39fe-8064-b541-c32adbb39e45">行为拆解</a><ol><li><a href="#417ca81d-39fe-804a-a26f-cf6122f9c2b5">Smoker</a></li><li><a href="#417ca81d-39fe-8096-be50-c80e772fbd1c">Tank</a></li></ol></li></ol></li></ol></li><li><a href="#415ca81d-39fe-8028-8009-c955571b4994">导演系统</a><ol><li><a href="#417ca81d-39fe-803e-a5ff-c4006c9139e1">紧张度概念和衡量标准</a></li><li><a href="#417ca81d-39fe-80cf-b541-ee329d788434">导演系统的启发</a><ol><li><a href="#417ca81d-39fe-802c-8100-dac3b79a1515">启发</a></li></ol></li></ol></li></ol></nav><h1 id="415ca81d-39fe-8046-94be-d1b4b7fd476f" class="" dir="auto">总览</h1><p id="415ca81d-39fe-806e-bd6d-c4b3e90d5b30" class="" dir="auto">本文将从黄金法则的概念出发，拆解求生之路2中三大类的敌人AI行为，并根据已拆解行为分析敌人的哪些行为映照了哪些黄金法则。除此之外，本文也会简略拆解导演系统——敌人bot的统筹指挥，分析其运作原理，从中获取关卡节奏控制的启发。</p><p id="415ca81d-39fe-80af-b58c-ca6aacc31581" class="" dir="auto">
+#contents {
+  margin: 0 0 2.4rem;
+  border-bottom: 1px solid #e5e6e4;
+  white-space: normal;
+  counter-reset: chapter;
+  scroll-margin-top: 1.8rem;
+}
+.toc-title { font-size: 1.5rem; font-weight: 650; margin-bottom: .6rem }
+.toc-group {
+  display: grid;
+  grid-template-columns: minmax(14.1rem, 26%) 1fr;
+  align-items: baseline;
+  column-gap: 1rem;
+  border-top: 1px solid #e5e6e4;
+  padding: .7rem 0;
+  counter-increment: chapter;
+}
+#contents a {
+  display: inline-block;
+  width: fit-content;
+  line-height: 1.9rem;
+  text-decoration: none;
+}
+#contents a:is(:hover, :focus-visible) {
+  color: #215f88;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.chapter { font-size: 1.06rem; font-weight: 650 }
+.chapter::before {
+  content: counter(chapter, decimal-leading-zero);
+  margin-right: .85rem;
+  color: #52748b;
+  font: 500 .84rem/1.8 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  vertical-align: .06rem;
+}
+.topics, .branch, .parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem 1.75rem;
+}
+.topic { font-size: .98rem; font-weight: 550 }
+.branch { column-gap: .9rem }
+.parts { column-gap: 1.15rem; align-items: center }
+.parts::before { content: ""; height: 1em; border-left: 1px solid #cdd5da }
+.part { color: #515b63; font-size: .93rem }
+.page-body :is(h1,h2,h3,h4)[id] { scroll-margin-top: clamp(1.5rem, 6vh, 3.5rem) }
+.return-link {
+  position: fixed;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  right: max(1.25rem, calc((100vw - 900px)/2 - 7.5rem));
+  z-index: 2;
+  display: flex;
+  gap: .3rem;
+  align-items: center;
+  padding: .55rem .88rem;
+  border: 1px solid #d9dcde;
+  border-radius: 1.4rem;
+  background: #fffffff5;
+  box-shadow: 0 2px 8px #18233012;
+  color: #40494f;
+  text-decoration: none;
+  font-size: .9rem;
+}
+.return-link[hidden] { display: none }
+.return-link:is(:hover, :focus-visible) { color: #215f88; border-color: #9cb6ca }
+@media screen and (min-width: 761px) and (max-width: 835px) {
+  .topics { column-gap: 1rem }
+  .branch, .parts { column-gap: .65rem }
+}
+@media screen and (max-width: 760px) {
+  .toc-group { display: block; padding: .6rem 0 }
+  .topics { margin: .15rem 0 0 2rem; gap: .15rem 1.1rem }
+  .branch { column-gap: .65rem }
+  .parts { gap: .1rem .85rem }
+  .return-link { padding: .45rem .7rem; right: .7rem; bottom: max(.8rem, env(safe-area-inset-bottom)) }
+}
+@media screen and (max-width: 480px) {
+  .branch { display: block }
+  .parts { justify-content: flex-start; padding-left: .75rem; border-left: 1px solid #cdd5da }
+  .parts::before { display: none }
+  .part { font-size: .88rem }
+}
+@media print {
+  .return-link { display: none }
+  #contents { break-inside: avoid }
+}
+#contents .enemies { display: grid; row-gap: .3rem }
+.details-links { display: flex; align-items: center; gap: 1rem }
+.details-links::before { content: ""; height: 1em; border-left: 1px solid #cdd5da }
+@media screen and (max-width: 480px) {
+  #contents .enemies { row-gap: .45rem }
+  .details-links { gap: .7rem }
+}
+</style><link rel="icon" href="../cat.svg"><style>.page-title > span {display: inline-block} @media screen and (max-width: 360px) {.page-title {font-size: 7.7vw}}</style></head><body><article id="415ca81d-39fe-8031-99a6-c5ab12e497eb" class="page sans"><header><h1 class="page-title" dir="auto"><span>求生之路敌人AI</span><span>设计拆解分析</span></h1><p class="page-description" dir="auto"></p></header><nav id="contents" aria-label="目录">
+  <div class="toc-title" id="article-toc">目录</div>
+  <div class="toc-group">
+    <a class="chapter" href="#415ca81d-39fe-8046-94be-d1b4b7fd476f">总览</a>
+  </div>
+  <div class="toc-group">
+    <a class="chapter" href="#415ca81d-39fe-8002-aba0-f611005a3493">黄金法则</a>
+  </div>
+  <div class="toc-group">
+    <a class="chapter" href="#415ca81d-39fe-80b9-b8a8-c8b26d1a8535">敌人种类及其行为</a>
+    <div class="topics enemies">
+      <div class="branch"><a class="topic" href="#415ca81d-39fe-80ef-8c09-d870ed017d2f">普通感染者</a><div class="parts"><a class="part" href="#415ca81d-39fe-803b-b09c-dfc15d5052d9">行为拆解</a></div></div>
+      <div class="branch"><a class="topic" href="#415ca81d-39fe-80c4-adce-d65c7463e5a1">特殊感染者</a><div class="parts"><a class="part" href="#415ca81d-39fe-8064-b541-c32adbb39e45">行为拆解</a><div class="details-links"><a class="part" href="#417ca81d-39fe-804a-a26f-cf6122f9c2b5">Smoker</a><a class="part" href="#417ca81d-39fe-8096-be50-c80e772fbd1c">Tank</a></div></div></div>
+    </div>
+  </div>
+  <div class="toc-group">
+    <a class="chapter" href="#415ca81d-39fe-8028-8009-c955571b4994">导演系统</a>
+    <div class="topics">
+      <a class="topic" href="#417ca81d-39fe-803e-a5ff-c4006c9139e1">紧张度概念和衡量标准</a>
+      <div class="branch"><a class="topic" href="#417ca81d-39fe-80cf-b541-ee329d788434">导演系统的启发</a><div class="parts"><a class="part" href="#417ca81d-39fe-802c-8100-dac3b79a1515">启发</a></div></div>
+    </div>
+  </div>
+</nav><div class="page-body"><h1 id="415ca81d-39fe-8046-94be-d1b4b7fd476f" class="" dir="auto">总览</h1><p id="415ca81d-39fe-806e-bd6d-c4b3e90d5b30" class="" dir="auto">本文将从黄金法则的概念出发，拆解求生之路2中三大类的敌人AI行为，并根据已拆解行为分析敌人的哪些行为映照了哪些黄金法则。除此之外，本文也会简略拆解导演系统——敌人bot的统筹指挥，分析其运作原理，从中获取关卡节奏控制的启发。</p><p id="415ca81d-39fe-80af-b58c-ca6aacc31581" class="" dir="auto">
 </p><h1 id="415ca81d-39fe-8002-aba0-f611005a3493" class="" dir="auto">黄金法则</h1><p id="415ca81d-39fe-8014-91f7-ddfb2f05d895" class="" dir="auto">关键词：让玩家作弊、告诉玩家意图、可被学习和反制、对玩家行为有反应——以玩家为中心的AI行为法则</p><blockquote id="415ca81d-39fe-8031-ad07-ef910c2f4515" class="" dir="auto"><strong>法则①：让玩家”作弊“</strong></blockquote><p id="415ca81d-39fe-80e4-80b2-f89287874d1c" class="" dir="auto">AI故意给机会，让玩家赢，让玩家觉得自己厉害。</p><blockquote id="415ca81d-39fe-80b9-bf2f-d31748273011" class="" dir="auto"><strong>法则②：告诉玩家意图</strong></blockquote><p id="415ca81d-39fe-80b8-af51-df595abff56c" class="" dir="auto">让玩家读懂AI要干什么，给予暗示，把AI的思考外化</p><blockquote id="415ca81d-39fe-80c4-98f7-de1dd29c9cd2" class="" dir="auto"><strong>法则③：可被学习和反制</strong></blockquote><p id="415ca81d-39fe-809e-bce8-f7b79fc09243" class="" dir="auto">AI需要固定行为模式，让玩家能学习、能适应、能反制</p><blockquote id="415ca81d-39fe-8020-baab-f474abfdd8dc" class="" dir="auto"><strong>法则④：对玩家行为有反应</strong></blockquote><p id="415ca81d-39fe-80f0-ae56-ff719573cc57" class="" dir="auto">根据玩家操作动态调整AI行为，让玩家觉得“它在和我博弈”</p><p id="415ca81d-39fe-80a3-ba94-cfba69a6ad44" class="" dir="auto">
 </p><h1 id="415ca81d-39fe-80b9-b8a8-c8b26d1a8535" class="" dir="auto">敌人种类及其行为</h1><h2 id="415ca81d-39fe-80ef-8c09-d870ed017d2f" class="" dir="auto">普通感染者</h2><p id="415ca81d-39fe-8012-b901-c52d06c4b2b9" class="" dir="auto">普通感染者即普通丧尸，作为游戏中最常见、最底层的敌方单位，玩法定位上是用来构成战斗基础压力、消磨玩家血量和调节关卡节奏的杂兵，血量较少攻击力较低但数量众多。</p><p id="415ca81d-39fe-80aa-b10a-f3811edc962b" class="" dir="auto">根据刷新机制可以分为两种：</p><ul id="415ca81d-39fe-80ff-af14-f57defbc0778" class="bulleted-list" dir="auto"><li style="list-style-type:disc">随尸潮刷新的尸潮丧尸<ul id="417ca81d-39fe-80d6-9dfe-d0c25bf60965" class="bulleted-list" dir="auto"><li style="list-style-type:circle">触发尸潮时，系统会在玩家附近的视野盲区中刷新大量普通丧尸，他们从出生开始就会不断追击玩家直至死亡</li></ul><figure id="417ca81d-39fe-8022-b48e-ce54cc6bc8c7" class="image" style="text-align:center" data-notion-image="image%201.png" dir="ltr"><a href="#embedded-image-2" data-embedded-image=""><img width="949" height="527" id="embedded-image-2" style="width:384px" src="7b16d6ed9f8d2c88.png"/></a></figure></li></ul><ul id="415ca81d-39fe-807e-b53e-df28035e65e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">随玩家活动区域生成的游荡丧尸<ul id="417ca81d-39fe-800f-82e7-c66db515f9f6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">随玩家活动范围变化就会刷新的普通丧尸，他们在生成时会零散分布在地图各个角落，自己徘徊或与环境进行交互，直到玩家靠近才会产生仇恨，开始追击玩家直至死亡</li></ul><figure id="417ca81d-39fe-80cf-af07-e09f26a36ad7" class="image" style="text-align:center" data-notion-image="image%202.png" dir="ltr"><a href="#embedded-image-3" data-embedded-image=""><img width="1203" height="638" loading="lazy" id="embedded-image-3" style="width:432px" src="8de50fa9aafe9f96.png"/></a></figure></li></ul><p id="415ca81d-39fe-80fc-b303-cc2f32085c96" class="" dir="auto">普通丧尸中也有特殊变种，有的是穿着装备不同（如警察丧尸），有的是有一些特殊的小技能（如小丑丧尸），还有的是携带一定物资（幸存者丧尸）但他们的血量和行为逻辑与普通丧尸几乎一致，拥有的技能影响力也不大， 所以不把他们归为特殊感染者，也不作进一步的细分。</p><div id="417ca81d-39fe-80d4-b51d-defd7e5aec43" class="column-list" data-notion-column-list="" dir="auto"><div id="417ca81d-39fe-8071-a015-ce3708e76476" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-80aa-96a8-f46875940de5" class="image" data-notion-image="image%203.png" dir="ltr"><a href="#embedded-image-4" data-embedded-image=""><img width="504" height="725" loading="lazy" id="embedded-image-4" style="width:193.3125px" src="34cf50b329d2efb2.png"/></a><figcaption>警察丧尸：防爆装备令其正面完全防弹，只能通过背面对其造成伤害</figcaption></figure></div><div id="417ca81d-39fe-80c6-bffd-d9024e88bee8" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-8035-bfce-cf05c40454e9" class="image" data-notion-image="image%204.png" dir="ltr"><a href="#embedded-image-5" data-embedded-image=""><img width="367" height="457" loading="lazy" id="embedded-image-5" style="width:193.3125px" src="20930bd959b516f3.png"/></a><figcaption>小丑丧尸：移动时会发出声音，声音会吸引来更多丧尸</figcaption></figure></div><div id="417ca81d-39fe-8066-b120-e563c14816df" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-8094-861b-f129bbc3be12" class="image" data-notion-image="image%205.png" dir="ltr"><a href="#embedded-image-6" data-embedded-image=""><img width="133" height="313" loading="lazy" id="embedded-image-6" style="width:116.98750305175781px" src="516a832b5c4c20c2.png"/></a><figcaption>幸存者丧尸：打死会掉落血包等装备资源</figcaption></figure></div></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-80da-8163-e34d195ccd3f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="415ca81d-39fe-800b-90e9-d313189192e6" class="" dir="auto">思考</p><p id="415ca81d-39fe-8057-a61e-e9e5de2960f4" class="" dir="auto">为什么要加入普通变种？</p><ul id="415ca81d-39fe-80a9-bdf3-dc103ac2e27a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">与关卡联动的世界观演绎，更具沉浸感</li></ul><ul id="415ca81d-39fe-803e-bb2e-d5646bda9dce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">带来些许难度陡变，但只是让玩家处理起来多费一些时间，维持新鲜感</li></ul><p id="417ca81d-39fe-802d-96a4-cca9781ddb90" class="" dir="auto">
 </p><p id="415ca81d-39fe-80f1-9cea-f382ea88f85c" class="" dir="auto">普通感染者如何影响玩家决策？</p><ul id="415ca81d-39fe-8053-8c78-f660d512d43e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">零散感染者：让玩家探索世界时保持警惕</li></ul><ul id="415ca81d-39fe-805a-9370-ec47c69ff4e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">尸潮：压力集中体现，消耗玩家手中战斗资源</li></ul><ul id="417ca81d-39fe-80e9-b82e-d8f9c560ae5a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">尸潮从多个方向成群出现：逼迫玩家站位，创造合作需求</li></ul><ul id="415ca81d-39fe-8047-9e12-d62be4b6d749" class="bulleted-list" dir="auto"><li style="list-style-type:disc">攻击命中时玩家移速变慢：造成落单风险，撕扯玩家防守阵线</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-80a7-9ba5-ef2b2794234a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="415ca81d-39fe-80c3-bf1f-f2a54577043c" class="" dir="auto">启发：<strong>相同的个体能力，可以通过组织方式产生不同的遭遇体验</strong></p></div></aside><h3 id="415ca81d-39fe-803b-b09c-dfc15d5052d9" class="" dir="auto">行为拆解</h3><figure id="419ca81d-39fe-805c-8bb7-cd07baa3994e" class="image" data-notion-image="image%206.png" dir="ltr"><a href="#embedded-image-7" data-embedded-image=""><img width="6008" height="6264" loading="lazy" id="embedded-image-7" style="width:6008px" src="5e6cc4bee3ede06a.png"/></a></figure><figure id="419ca81d-39fe-80ee-8b19-e2089eb9874c" class="image" data-notion-image="image%207.png" dir="ltr"><a href="#embedded-image-8" data-embedded-image=""><img width="6008" height="5844" loading="lazy" id="embedded-image-8" style="width:6008px" src="8f05da83087c45e7.png"/></a></figure><div class="article-table"><table id="417ca81d-39fe-80ae-a083-fcb522f4face" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="417ca81d-39fe-80ec-8cc1-f7db4acac69d" dir="ltr"><th id="Otc{" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>法则</strong></th><th id="p[Kw" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>核心设计</strong></th><th id="QuA^" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>玩家感受</strong></th></tr></thead><tbody><tr id="417ca81d-39fe-804e-9d8a-f87326b0d170" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">1️⃣让玩家作弊</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 血量低，单个威胁度低</td><td id="QuA^" class="" style="width:235.66666666666666px">“它”很弱，我很强</td></tr><tr id="417ca81d-39fe-8015-962c-f1abf8b68e1f" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">2️⃣可预测</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 攻击前有挥手前摇<br/>  • 锁定玩家追击时会发出嘶吼</td><td id="QuA^" class="" style="width:235.66666666666666px">明确知道对方的攻击意图</td></tr><tr id="417ca81d-39fe-80a0-8d4d-fa760a8ccf84" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">3️⃣可学习可反制</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 被玩家推开后会被推离一段距离，或直接倒地，进入短暂僵直<br/>  • 前摇、攻击间隔、声音警告、后摇均按固定行为模板进行</td><td id="QuA^" class="" style="width:235.66666666666666px">把握好推开时机，可以无伤通关</td></tr><tr id="417ca81d-39fe-801d-addf-f7f61b427742" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">4️⃣对玩家状态有反应</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 被玩家攻击命中会有不同的受击动画反馈，并且会根据受击部位的不同进行改变：如被打肚子会捂肚子，被打腿会断腿</td><td id="QuA^" class="" style="width:235.66666666666666px">命中反馈真实，战斗沉浸感强</td></tr></tbody></table></div><h2 id="415ca81d-39fe-80c4-adce-d65c7463e5a1" class="" dir="auto">特殊感染者</h2><p id="415ca81d-39fe-8066-9d7d-d1a7ae7c8d36" class="" dir="auto">在求生之路2中，特殊感染者共有8种，其中分为6种常规特感，2种强大特感如witch、tank。他们的共性是都有自己的一套特殊技能和行为逻辑，除关卡特殊设计外，一次尸潮周期中最多只会刷一次，每次刷一只。玩法定位上，6种常规特感是带控制或范围攻击的精英怪，2种强大特感是有强力技能且高攻高血的BOSS级敌人。特感的技能搭配上普通感染者的抱团攻势是紧张节奏的发动机，促使玩家注意战术合作。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-808c-9dca-c86573ef1ca8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="415ca81d-39fe-803e-a55b-cf2fb31f5c21" class="" dir="auto">思考</p><p id="415ca81d-39fe-80c6-b87f-f21544d7cc5f" class="" dir="auto">特殊感染者能如何影响玩家决策？</p><ul id="415ca81d-39fe-809f-8982-da2a09178b22" class="bulleted-list" dir="auto"><li style="list-style-type:disc">smoker、jockey、charger、hunter<ul id="415ca81d-39fe-808c-8c1b-c52f7076d400" class="bulleted-list" dir="auto"><li style="list-style-type:circle">拥有极强的控制技能：造成落单风险，撕扯玩家防守阵线，促使玩家紧密站位，创造合作需求</li></ul></li></ul><ul id="415ca81d-39fe-80f1-9b6e-c538ee5084c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">boomer<ul id="415ca81d-39fe-80db-a598-cc6a52144c14" class="bulleted-list" dir="auto"><li style="list-style-type:circle">死亡时自爆：玩家需要控制开火</li></ul></li></ul><ul id="415ca81d-39fe-803a-9314-d82e0c982d9b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">spitter<ul id="415ca81d-39fe-80b6-a02d-ed3d96d1b62e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">酸液对一片区域造成范围伤害并持续存在一段时间：逼迫玩家调整站位或防守位置</li></ul></li></ul><ul id="415ca81d-39fe-80e3-8bb9-e1ad0949a327" class="bulleted-list" dir="auto"><li style="list-style-type:disc">witch<ul id="415ca81d-39fe-8007-84ce-fb4fe1e7be41" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不会主动攻击，一旦被惊扰能秒杀玩家：逼迫玩家从调整路线移动避让或主动出击中选择</li></ul></li></ul><ul id="415ca81d-39fe-8010-9311-f4512377777e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">tank<ul id="415ca81d-39fe-8016-975f-c51f42eac171" class="bulleted-list" dir="auto"><li style="list-style-type:circle">血量高、会追击、丢石块：促使玩家调整行进路线，利用地形进行迂回战斗</li></ul></li></ul><p id="417ca81d-39fe-802a-aed3-c458d24966a4" class="" dir="auto">
@@ -851,7 +929,16 @@ blockquote.quote-large {
 </p><h2 id="417ca81d-39fe-80cf-b541-ee329d788434" class="" dir="auto">导演系统的启发</h2><p id="417ca81d-39fe-80b1-93c8-d7c8645faded" class="" dir="auto">目前国内市场上PVP射击游戏众多，竞争激烈，部分公司也将目光转向PVE射击意图开拓市场盘子。近年来新上线的、正在研发的游戏中如《逆战未来》、《逆向坍塌：F》、《少女前线：蓝蝶契约》等就是重PVE的射击游戏项目。但PVE射击游戏相对于PVP射击有一大天然劣势——重内容更新而非玩家对战的玩法致使对制作组产能要求极高。要在有限的产能下做出能维持玩家粘性的PVE射击游戏，<strong>如何提升游戏的可重复游玩价值</strong>就是一个不得不研究的课题。</p><p id="417ca81d-39fe-8025-921d-c2285a0610f6" class="" dir="auto">事实上，以现有的PVE射击游戏设计，其局内关卡的可复玩性仍然令人担忧。拿《逆战未来》来说，每一关都是线性关卡，仍然依赖固定布置的敌人和补给点，很快就会让复刷变得无趣。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="417ca81d-39fe-8038-9d0a-c7620ce4f892" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="417ca81d-39fe-8042-9912-ded2d03dcc5a" class="" dir="auto">固定的关卡布置和敌人投放点位为什么会令复玩变得无趣？</p><ul id="417ca81d-39fe-8049-b3e4-cd343eabe426" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家很擅长记忆固定位置</li></ul><ul id="417ca81d-39fe-8061-9f76-f6612b3e4518" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关卡的悬念会随着复玩迅速消失</li></ul><ul id="417ca81d-39fe-803d-aa0a-cd9ec7714bda" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家很容易找到每次都奏效的最优解</li></ul><ul id="417ca81d-39fe-8099-b7a7-fdf310da9854" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家会开始期望、要求其他玩家和他一样记住每一处固定细节，这样能以更高效率速刷</li></ul><ul id="417ca81d-39fe-80d3-b300-e2787d88f96a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">合作被破坏，演变成一场竞速</li></ul><p id="417ca81d-39fe-8038-a13f-d338e2d87f65" class="" dir="auto">当然，《逆战未来》的养成框架更像是传统的MMO，关卡更多是养成验证的场所，有些关卡在设计上就是养成不够就无法通过的，且服务的主要目标用户是逆战端游老玩家，老玩家已经习惯“速刷”和“最优解”的环境，这可能是他们在一开始没有考虑把复玩性做得更好的原因。</p></div></aside><h3 id="417ca81d-39fe-802c-8100-dac3b79a1515" class="" dir="auto">启发</h3><p id="417ca81d-39fe-804d-b5f5-e2955d3b43c5" class="" dir="auto">求生之路作为一款经久不衰的PVE射击游戏，其经历了二十年的时间依然维持峰值在线3-4w的人数，导演系统带来的高重复游玩价值功不可没。</p><p id="417ca81d-39fe-8016-8eda-fb818c87fafa" class="" dir="auto">归根结底，导演系统通过严密的标准提取和规则制定，借助程序化运行实现“有结构的不可预测性”，从而提升复玩价值。</p><p id="417ca81d-39fe-8052-a011-d59c4eebf433" class="" dir="auto">它提出“紧张度”概念，精确提取出四项最直接有力的衡量标准，又通过敌人刷新频率CD、刷新位置控制等规则限制，形成一套“随机性可控”的系统。</p><p id="418ca81d-39fe-8072-9423-e8995e9b3fa5" class="" dir="auto">并不是说每个游戏都要沿用这套导演系统，根据游戏玩法框架的不同，随机性的加入方式也不同。但从这套设计逻辑中可以得到一些思路<span style="border-bottom:0.05em solid">启发</span>：</p><p id="418ca81d-39fe-80ca-99c4-d1ed8aa461a0" class="" dir="auto">制造一套目标固定，规则严密，过程随机的关卡节奏调控系统可以大幅提升游戏重复游玩的价值。关键和难点都在于随机规则的搭建过程，如用什么值能代表玩家当前游玩状态、应该在什么时机加入变奏等，这个过程虽然复杂， 但一旦搭建好后，向其中填充新内容和玩法的难度将大大降低，在一定程度上能解决PVE游戏的产能焦虑问题。</p><p id="418ca81d-39fe-80a1-ba83-ecc332354ac9" class="" dir="auto">求生之路的导演系统提供了一个规则控制体验代替固定体验的优秀范本与实践，可供后来的游戏参考。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="418ca81d-39fe-803c-83b9-ca8b0ee22bf6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%"><p id="418ca81d-39fe-80b2-a09c-c8bb4c28aa29" class="" dir="auto">对比思考：是否PVE敌人BOT比PVP敌人BOT更需要随机性</p><p id="418ca81d-39fe-8015-9f9c-c4464e07aed3" class="" dir="auto">从两者的玩法定位上来说，PVE敌人BOT的确需要比PVP的更需要随机性。</p><ul id="418ca81d-39fe-80fd-96e4-eb785dfdd8a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">PVE敌人BOT定位：玩法内容本身<ul id="418ca81d-39fe-8023-ae3d-f622960df624" class="bulleted-list" dir="auto"><li style="list-style-type:circle">更需要显得“聪明”，制造出其不意的惊喜</li></ul><ul id="418ca81d-39fe-803a-82a1-f0d3ef3f33b3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不会以“模仿真人”为最佳准则，而更着重放大他们各自的技能特点和关卡职责定位</li></ul></li></ul><ul id="418ca81d-39fe-803e-9ee9-c38b5ddffe36" class="bulleted-list" dir="auto"><li style="list-style-type:disc">PVP敌人BOT定位：引导新人或elo填充，帮助玩家建立自信<ul id="418ca81d-39fe-8060-b8da-c59474e57a9f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">更需要有稳定、可预测的行为模式，避免影响玩家真正核心的PVP体验</li></ul></li></ul></div></aside><p id="419ca81d-39fe-80d8-8ddf-cbf21a791a42" class="" dir="auto">
 </p><p id="417ca81d-39fe-8049-a14b-d236855bf5cc" class="" dir="auto"><em>注：本文部分名词和设计信息源来自Michael Booth, Valve所作分享演示《The AI Systerms of Left 4 Dead》。</em></p><p id="417ca81d-39fe-80aa-b6f8-fb0044c7f5df" class="" dir="auto">
 </p><p id="418ca81d-39fe-8019-bfe3-f63eb2c59a7b" class="" dir="auto">
-</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span>
+</p></div><a class="return-link" href="#contents" hidden aria-label="返回目录"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l6-6 6 6M10 3v14"/></svg>目录</a><script>
+(() => {
+  const toc = document.getElementById('contents');
+  const back = document.querySelector('.return-link');
+  const update = () => { back.hidden = toc.getBoundingClientRect().bottom > 64; };
+  window.addEventListener('scroll', update, {passive: true});
+  window.addEventListener('resize', update);
+  update();
+})();
+</script></article><span class="sans" style="font-size:14px;padding-top:2em"></span>
 <dialog id="image-viewer" aria-label="图片预览"><img alt=""/><button type="button" aria-label="关闭">×</button></dialog>
 <script>
 (() => {

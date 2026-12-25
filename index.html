@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dipsy's Blog</title>
-  <meta name="description" content="三角洲行动、求生之路、守望先锋的游戏系统设计分析。">
+  <meta name="description" content="战斗火车、偶像账单玩法演示，以及三角洲行动、求生之路、守望先锋的游戏系统设计分析。">
   <link rel="icon" href="./cat.svg">
   <style>
     :root { --blue: #274ee6; --ink: #171c29; --line: #d9dbe1; }
@@ -19,7 +19,7 @@
     main {
       max-width: 808px;
       width: 84%;
-      margin: clamp(76px, 17vh, 200px) auto 80px;
+      margin: clamp(36px, 7vh, 100px) auto 48px;
     }
     header {
       display: flex;
@@ -28,24 +28,55 @@
       border-bottom: 2px solid var(--ink);
     }
     h1 {
-      margin: 0 0 .53em -.035em;
+      margin: 0 0 .38em -.035em;
       font: 400 clamp(46px, 9.4vw, 96px)/1 Georgia, "Times New Roman", serif;
       letter-spacing: -.06em;
     }
     h1 i { color: var(--blue); font-weight: 400; }
     header img { display: block; width: 120px; margin: 0 8px -6px 0; }
-    nav a {
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+    .demos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      padding: 24px 0 21px;
+      border-bottom: 1px solid var(--line);
+    }
+    .demos img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2;
+      object-fit: cover;
+      object-position: center 30%;
+    }
+    .caption {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 13px;
+      font-size: clamp(18px, 2.3vw, 21px);
+      font-weight: 500;
+    }
+    .caption svg { width: 24px; height: 24px; }
+    time {
+      margin-left: auto;
+      color: #595f6e;
+      font: 400 15px/1.4 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .articles a {
       display: flex;
       align-items: center;
       gap: 24px;
-      padding: 29px 8px;
+      padding: 21px 7px;
       border-bottom: 1px solid var(--line);
-      color: inherit;
       font-size: clamp(19px, 2.5vw, 22px);
       line-height: 1.55;
       font-weight: 500;
-      text-decoration: none;
-      transition: color .18s ease;
     }
     a svg {
       width: 27px;
@@ -57,7 +88,7 @@
       stroke-linejoin: round;
       fill: none;
     }
-    a::after {
+    .articles a::after {
       content: "";
       flex-shrink: 0;
       width: 22px;
@@ -68,19 +99,24 @@
       transition: transform .18s ease;
     }
     a:is(:hover, :focus-visible) { color: var(--blue); }
-    a:is(:hover, :focus-visible)::after { transform: translateX(5px); }
+    .articles a:is(:hover, :focus-visible)::after { transform: translateX(5px); }
     a:focus-visible { outline: 2px solid; outline-offset: 4px; }
     @media (max-width: 640px) {
-      main { width: 88%; margin-top: 14vh; }
-      h1 { font-size: 12.2vw; margin-bottom: .7em; }
+      main { width: 88%; margin-top: 8vh; }
+      h1 { font-size: 12.2vw; margin-bottom: .55em; }
       header img { width: 20vw; margin: 0 0 -1vw; }
-      nav a { gap: 14px; padding: 23px 2px; font-size: 17px; }
-      a svg { width: 23px; height: 23px; }
-      a::after { width: 17px; height: 13px; }
-      a span span { display: inline-block; }
+      .demos { gap: 3vw; padding: 18px 0; }
+      .caption { gap: 5px; font-size: clamp(15px, 4.3vw, 18px); margin-top: 9px; }
+      .caption svg { width: 18px; height: 18px; }
+      .caption .detail { display: none; }
+      time { font-size: 12px; }
+      .articles a { gap: 14px; padding: 20px 2px; font-size: 17px; }
+      .articles svg { width: 23px; height: 23px; }
+      .articles a::after { width: 17px; height: 13px; }
+      .articles span span { display: inline-block; }
     }
     @media (prefers-reduced-motion: reduce) {
-      nav a, a::after { transition: none; }
+      a, .articles a::after { transition: none; }
     }
   </style>
 </head>
@@ -90,7 +126,31 @@
       <h1 lang="en">Dipsy's <i>Blog</i></h1>
       <img src="./cat.svg" width="120" alt="">
     </header>
-    <nav aria-label="文章">
+    <nav class="demos" aria-label="玩法演示">
+      <a href="./train/" aria-label="战斗火车玩法演示，1 分 54 秒">
+        <img src="./train/poster.jpg" alt="">
+        <span class="caption">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M10 7.5v9l7-4.5z" fill="var(--blue)" stroke="none"/>
+          </svg>
+          <span>战斗火车<span class="detail">玩法演示</span></span>
+          <time datetime="PT1M54S">01:54</time>
+        </span>
+      </a>
+      <a href="./idol/" aria-label="偶像账单玩法演示，6 分 10 秒">
+        <img src="./idol/poster.jpg" alt="">
+        <span class="caption">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M10 7.5v9l7-4.5z" fill="var(--blue)" stroke="none"/>
+          </svg>
+          <span>偶像账单<span class="detail">玩法演示</span></span>
+          <time datetime="PT6M10S">06:10</time>
+        </span>
+      </a>
+    </nav>
+    <nav class="articles" aria-label="文章">
       <a href="./GameBP/">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM16 5v2m0 4v2m0 4v2"/>

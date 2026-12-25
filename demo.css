@@ -1,0 +1,87 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  --blue: #274ee6;
+  margin: 0;
+  background: #fafaf7;
+  color: #171c29;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  width: min(92%, 1080px);
+  margin: clamp(32px, 8vh, 108px) auto 32px;
+}
+header, footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+h1 {
+  margin: 0 0 .42em;
+  font-size: clamp(25px, 6.9vw, 54px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+h1 i {
+  color: var(--blue);
+  font: italic 1.2em/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.05em;
+}
+header img {
+  width: clamp(58px, 16vw, 100px);
+  height: auto;
+  margin: 0 1% -.5%;
+}
+.player { position: relative; background: #101217; }
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 71vh;
+}
+button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: clamp(48px, 8vw, 76px);
+}
+button::before, button::after {
+  content: "";
+  grid-area: 1/1;
+}
+button::before {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: #fafaf7;
+  box-shadow: 0 2px 16px #0004;
+}
+button::after {
+  border-block: .18em solid transparent;
+  border-left: .29em solid var(--blue);
+  margin-left: .07em;
+}
+button:is(:hover, :focus-visible)::before { background: var(--blue); }
+button:is(:hover, :focus-visible)::after { border-left-color: white; }
+footer {
+  align-items: center;
+  margin-top: 16px;
+  font-size: 15px;
+}
+a { color: var(--blue); text-decoration: none; }
+a:is(:hover, :focus-visible) { text-decoration: underline; }
+time { color: #555c6e; font-variant-numeric: tabular-nums; }
+@media (max-height: 500px) and (orientation: landscape) {
+  main { width: 100%; margin: 0; }
+  header { display: none; }
+  video { height: 100vh; max-height: 100dvh; }
+  footer { margin: 12px 4%; }
+}

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dipsy's Blog</title>
+  <meta name="description" content="三角洲行动、求生之路、守望先锋的游戏系统设计分析。">
+  <link rel="icon" href="./cat.svg">
+  <style>
+    :root { --blue: #274ee6; --ink: #171c29; --line: #d9dbe1; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #fafaf7;
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 808px;
+      width: 84%;
+      margin: clamp(76px, 17vh, 200px) auto 80px;
+    }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink);
+    }
+    h1 {
+      margin: 0 0 .53em -.035em;
+      font: 400 clamp(46px, 9.4vw, 96px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.06em;
+    }
+    h1 i { color: var(--blue); font-weight: 400; }
+    header img { display: block; width: 120px; margin: 0 8px -6px 0; }
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 29px 8px;
+      border-bottom: 1px solid var(--line);
+      color: inherit;
+      font-size: clamp(19px, 2.5vw, 22px);
+      line-height: 1.55;
+      font-weight: 500;
+      text-decoration: none;
+      transition: color .18s ease;
+    }
+    a svg {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      stroke: var(--blue);
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    a::after {
+      content: "";
+      flex-shrink: 0;
+      width: 22px;
+      height: 16px;
+      margin-left: auto;
+      background: currentColor;
+      clip-path: polygon(0 44%, 83% 44%, 56% 6%, 64% 0, 100% 50%, 64% 100%, 56% 94%, 83% 56%, 0 56%);
+      transition: transform .18s ease;
+    }
+    a:is(:hover, :focus-visible) { color: var(--blue); }
+    a:is(:hover, :focus-visible)::after { transform: translateX(5px); }
+    a:focus-visible { outline: 2px solid; outline-offset: 4px; }
+    @media (max-width: 640px) {
+      main { width: 88%; margin-top: 14vh; }
+      h1 { font-size: 12.2vw; margin-bottom: .7em; }
+      header img { width: 20vw; margin: 0 0 -1vw; }
+      nav a { gap: 14px; padding: 23px 2px; font-size: 17px; }
+      a svg { width: 23px; height: 23px; }
+      a::after { width: 17px; height: 13px; }
+      a span span { display: inline-block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      nav a, a::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 lang="en">Dipsy's <i>Blog</i></h1>
+      <img src="./cat.svg" width="120" alt="">
+    </header>
+    <nav aria-label="文章">
+      <a href="./DFRank/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m3 6 9-3 9 3-1 10-8 6-8-6zM7.5 11l4.5-3 4.5 3M8 15.5l4-2.7 4 2.7"/>
+        </svg>
+        <span>三角洲行动的排位系统拆解</span>
+      </a>
+      <a href="./DFSocial/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a3 3 0 0 1 3-3ZM21 9v7a2 2 0 0 1-2 2h-1v3l-4-3h-3M6.5 9h.1m3.1 0h.1m3.1 0h.1"/>
+        </svg>
+        <span><span>三角洲行动的社交系统</span><span>如何覆盖四类玩家</span></span>
+      </a>
+      <a href="./GameAI/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 4h2v3h10V4h2M7 7v3H4v3H2v5m20 0v-5h-2v-3h-3V7M5 16v2h14v-2M8 18v3h-2m10-3v3h2M8.5 12v1m7-1v1"/>
+        </svg>
+        <span><span>用黄金法则分析</span><span>求生之路的敌人 AI 设计</span></span>
+      </a>
+      <a href="./GameBP/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM16 5v2m0 4v2m0 4v2"/>
+          <path d="m9.2 8.1 1.2 2.5 2.8.4-2 2 .45 2.8-2.45-1.3-2.45 1.3.45-2.8-2-2 2.8-.4z" fill="currentColor" stroke="none" style="color:var(--blue)"/>
+        </svg>
+        <span><span>三角洲行动与守望先锋</span><span>通行证（BP）对比</span></span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

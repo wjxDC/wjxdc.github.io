@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>第一节作业 三角洲排位系统</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style>
+<style>
+@media screen and (max-width: 940px) {
+  body {padding: 0 20px; margin: 24px auto; overflow-wrap: anywhere}
+  .page-title {font-size: clamp(1.75rem, 5.5vw, 2.5rem); line-height: 1.32}
+}
+@media screen and (max-width: 680px) {
+  .column-list {display:block}
+  .column-list .column {width:100% !important}
+  .callout {padding: 12px}
+}
+@media screen {
+  .article-table {max-width:100%; overflow-x:auto}
+  .article-table .simple-table {min-width: 640px}
+  .image img {height:auto}
+}
+</style><link rel="icon" href="../cat.svg"></head><body><article id="dc2ca81d-39fe-8287-9c0d-01034f9fc5bd" class="page sans"><header><h1 class="page-title" dir="auto">第一节作业 三角洲排位系统</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><figure id="670ca81d-39fe-821b-9645-81fc8809a6be" class="image" style="text-align:left" data-notion-image="image.png" dir="ltr"><a href="d37c47afb82975be.png"><img width="1126" height="364" style="width:576px" src="d37c47afb82975be.png"/></a></figure><h1 id="526ca81d-39fe-82cd-8411-01f961ffa462" class="" dir="auto">系统总览</h1><p id="d90ca81d-39fe-82dc-8c4c-8118a98aca13" class="" dir="auto">三角洲现有三个主要模式：烽火地带（搜打撤）、全面战场（大战场）和黑潮爆破（5v5爆破竞技）。由于黑潮爆破模式还在测试阶段，本次拆解主要针对烽火地带和全面战场的排位系统。</p><p id="954ca81d-39fe-8230-ad62-0102e4ff05e0" class="" dir="auto">烽火地带和全面战场的排位系统相互独立，总体结构类似，但段位、奖励等细节不同，赛季末独立结算。最大不同之处在于：全面战场模式中包含两种排位模式，晋升之路和胜者为王。晋升之路对应的是普通的排位模式，胜者为王是一个主打20v20的高强度真人对抗模式，在该模式下，两方阵营会配备一个总指挥官，鼓励玩家根据指挥协同作战以取得胜利。该模式的解锁对玩家在普通排位模式的段位有一定要求，排位段位、晋升和奖励也都会独立计算，与其他游戏的巅峰赛有一定相似之处。</p><p id="c54ca81d-39fe-8340-8798-018d86aea3e3" class="" dir="auto">必须强调的是：由于这两大模式的核心玩法都有局内玩家多、地图大、玩家游玩目的多样化的特点，单局游戏能否获胜并不全然取决于玩家的个人实力，有更多运气成分，所以相对于其他竞技射击游戏，三角洲的排位系统不那么强调“公平性”，也不是那么严格筛选玩家，对玩家游戏技术能力进行分层，而<strong>更重视对玩家活跃驱动</strong>——对于绝大部分玩家来说只要多玩就能上分拿满基础奖励，总体呈现“弱竞技性”的特点。</p><p id="ecbca81d-39fe-8365-a932-81443c43cd38" class="" dir="auto">下面将对这两大模式分别进行拆解分析。</p><p id="703ca81d-39fe-8202-835e-81e6f72f4b70" class="" dir="auto">
+</p><h1 id="c0cca81d-39fe-8217-b216-0182f3675811" class="" dir="auto">段位结构</h1><h2 id="b7fca81d-39fe-8289-a2af-8179aa8adf33" class="" dir="auto">烽火地带</h2><ul id="3f9ca81d-39fe-808e-9405-ca99ad01121c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">段位结构<ul id="3f9ca81d-39fe-8060-a7dd-fdfc396d8e0c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">7大段位，从低到高：青铜、白银、黄金、铂金、钻石、黑鹰、三角洲巅峰</li></ul><ul id="3f9ca81d-39fe-80a6-a049-d2b2aaa1b765" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大段中各有小段：青铜、白银中各自细分有三个小段，黄金、铂金中各自分有四个小段，钻石、黑鹰中各自分有五个小段</li></ul></li></ul><ul id="3f9ca81d-39fe-80c5-af79-d08d48d24614" class="bulleted-list" dir="auto"><li style="list-style-type:disc">晋级分数<ul id="3f9ca81d-39fe-80a8-9381-d2c9b08f7e5b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">初始为青铜Ⅲ 1000分</li></ul><ul id="3f9ca81d-39fe-804d-9904-d322d273ef4c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每50分计1星</li></ul><ul id="3f9ca81d-39fe-80b8-8338-c3df2d3dbaf0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">青铜、白银每3星晋升一个小段，黄金、铂金每4星晋升一个小段，钻石、黑鹰每5星晋升一个小段</li></ul><ul id="3f9ca81d-39fe-809b-9e58-db5d20946ee0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">当分数≥6000分时晋升三角洲巅峰，之后分数无上限，但仍会每50分计1星，以分数和星级参与排行榜</li></ul></li></ul><figure id="3f9ca81d-39fe-80a9-9c9f-f85742d27f2a" class="image" data-notion-image="image%201.png" dir="ltr"><a href="ee9d3a4656f8d53e.png"><img width="13680" height="5456" loading="lazy" style="width:1488px" src="ee9d3a4656f8d53e.png"/></a><figcaption>烽火地带段位晋升流程图</figcaption></figure><h2 id="1afca81d-39fe-821a-948c-819b2d604da9" class="" dir="auto">全面战场</h2><h3 id="f87ca81d-39fe-820f-856a-81e57ee71a82" class="" dir="auto">晋升之路</h3><ul id="3f9ca81d-39fe-8056-bd47-f163fbc64a01" class="bulleted-list" dir="auto"><li style="list-style-type:disc">段位结构<ul id="3f9ca81d-39fe-80fb-8542-fde4e1d1e41e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">7大段位，从低到高：列兵、上等兵、军士长、尉官、校官、将军、统帅</li></ul><ul id="3f9ca81d-39fe-8056-b292-c1eb115d180c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大段中各有小段：列兵、上等兵中各自细分有三个小段，军士长、尉官中各自分有四个小段，校官、将军中各自分有五个小段</li></ul></li></ul><ul id="3f9ca81d-39fe-802a-aadf-cb5407429089" class="bulleted-list" dir="auto"><li style="list-style-type:disc">晋级分数<ul id="3f9ca81d-39fe-80f5-84eb-e4bcf1aa492d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">初始为列兵Ⅲ 0分</li></ul><ul id="3f9ca81d-39fe-8088-a5c3-c99babe02414" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每50分计1星</li></ul><ul id="3f9ca81d-39fe-8008-a8d0-f8b1cd770c61" class="bulleted-list" dir="auto"><li style="list-style-type:circle">列兵、上等兵每3星晋升一个小段，军士长、尉官每4星晋升一个小段，校官、将军每5星晋升一个小段</li></ul><ul id="3f9ca81d-39fe-8021-ab72-cf3f61700ce4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">当分数≥5000分时晋升统帅，之后分数无上限，但仍会每50分计1星，以分数和星级参与排行榜</li></ul></li></ul><figure id="3f9ca81d-39fe-80ba-902c-e94989714aca" class="image" data-notion-image="image%202.png" dir="ltr"><a href="11ed88d4ff3a6601.png"><img width="8220" height="3284" loading="lazy" style="width:1584px" src="11ed88d4ff3a6601.png"/></a><figcaption>全面战场普通排位模式段位晋升流程图</figcaption></figure><h3 id="3f9ca81d-39fe-8024-b80c-c162c2811439" class="" dir="auto">胜者为王</h3><ul id="3f9ca81d-39fe-8062-8864-dca822bce760" class="bulleted-list" dir="auto"><li style="list-style-type:disc">段位结构<ul id="3f9ca81d-39fe-80e3-b890-dd88af2bef2d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">4大段位，从低到高：尖兵、先锋、首领、主宰</li></ul><ul id="3fbca81d-39fe-80c1-9f11-d3efaf4c878b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大段中各有小段：尖兵、先锋、首领段位中均有四个小段</li></ul></li></ul><ul id="3f9ca81d-39fe-8064-8ae8-f60c3d08e215" class="bulleted-list" dir="auto"><li style="list-style-type:disc">晋级分数<ul id="3fbca81d-39fe-8062-868f-da85a3d16bd9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">初始为尖兵Ⅳ 0分</li></ul><ul id="3fbca81d-39fe-80ec-8e48-e16cb32f12eb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每300分计1星</li></ul><ul id="3fbca81d-39fe-8048-bfab-e40e0f19f1b9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">尖兵、先锋、首领均为每5星晋升一个小段</li></ul><ul id="3fbca81d-39fe-8060-8132-cfa69d8d0574" class="bulleted-list" dir="auto"><li style="list-style-type:circle">当分数≥18000分时晋升主宰，之后分数无上限，但仍会每300分计1星，以分数和星级参与排行榜</li></ul></li></ul><figure id="3fbca81d-39fe-8099-b367-ee5adac05fd6" class="image" data-notion-image="image%203.png" dir="ltr"><a href="5709c24089761405.png"><img width="4328" height="3644" loading="lazy" style="width:864px" src="5709c24089761405.png"/></a><figcaption>全面战场胜者为王模式段位晋升流程图</figcaption></figure><p id="d17ca81d-39fe-838c-9533-0142a0059361" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="ba0ca81d-39fe-83ad-b787-8176fda85a16" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="4c7ca81d-39fe-8378-a98a-01f63e61236a" class="" dir="auto">设计思考：</p><ul id="3f9ca81d-39fe-8044-8046-e35e2778984a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">为什么搜打撤的段位初始分是1000而大战场是0<ul id="3fbca81d-39fe-80a5-8aed-d0dc998d35f4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可能由于搜打撤的玩法与评分规则在某种极端情况下（比如落地就被打死），新手首局的扣分可能性较大，所以设定1000分的初始分给予新手扣分缓冲，而大战场的排位模式中人机干员数量会多很多，新手首局几乎很难有被扣分的情况，所以初始分直接设置为0；但两个排位系统的晋级分数区间是相同的，初始分数的不同并不会带来晋升进度上的差异。</li></ul></li></ul><p id="3fbca81d-39fe-80cf-b4d3-f06523b20f11" class="" dir="auto">
+</p><ul id="767ca81d-39fe-8380-8820-01338dfce201" class="bulleted-list" dir="auto"><li style="list-style-type:disc">低段三星晋级：快速攀升，定位玩家水平</li></ul><ul id="140ca81d-39fe-8299-ba22-0106e6db6d3f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">中段四星晋级：逐步提升，平滑过渡</li></ul><ul id="3fcca81d-39fe-80d2-9903-f3283f041785" class="bulleted-list" dir="auto"><li style="list-style-type:disc">高段五星晋级：判断严格，增加不同技术水平玩家间的区分度</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="c96ca81d-39fe-8377-a968-014d91e11b2f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="f69ca81d-39fe-82ba-b37e-01ac6a33b8be" class="" dir="auto">各模式段位结构特征：越高段的晋级要求越高，对玩家技术能力、发挥稳定性要求逐步提升</p></div></aside><p id="625ca81d-39fe-8293-abc4-81818e2cb8d6" class="" dir="auto">
+</p><h1 id="772ca81d-39fe-8366-95a4-013434e242cd" class="" dir="auto">评分规则</h1><h2 id="ae2ca81d-39fe-83b9-9435-8195f73eb86e" class="" dir="auto">烽火地带</h2><figure id="3f9ca81d-39fe-800f-b158-e874cfa76da6" class="image" data-notion-image="image%204.png" dir="ltr"><a href="e5831b5d1481bf88.png"><img width="170" height="202" loading="lazy" style="width:288px" src="e5831b5d1481bf88.png"/></a></figure><ul id="3f9ca81d-39fe-8062-84a7-dbde91675aab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">显性准则<ul id="3f9ca81d-39fe-8004-b070-d50aebcd5de7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">击杀AI单位加分（此AI指的是哈夫克、阿萨拉士兵，不是人机干员）</li></ul><ul id="3fdca81d-39fe-8068-a3cb-ed05ad96fd33" class="bulleted-list" dir="auto"><li style="list-style-type:circle">击杀玩家单位加分</li></ul><ul id="3f9ca81d-39fe-801d-ad71-f32fb1fec538" class="bulleted-list" dir="auto"><li style="list-style-type:circle">助攻击杀加分</li></ul><ul id="3f9ca81d-39fe-80d4-a782-f695bb6859e4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">搜索容器：数量多则加分</li></ul><ul id="3f9ca81d-39fe-80fd-b430-fbda53302402" class="bulleted-list" dir="auto"><li style="list-style-type:circle">完成地图任务加分</li></ul><ul id="3f9ca81d-39fe-802a-8b50-c15c217ad4fe" class="bulleted-list" dir="auto"><li style="list-style-type:circle">成功破译曼德尔砖加分</li></ul><ul id="3f9ca81d-39fe-80f9-82f4-ed2992a73f87" class="bulleted-list" dir="auto"><li style="list-style-type:circle">带出资产：是否成功撤离，撤离带出多少资产，数量多则加分多</li></ul><ul id="3f9ca81d-39fe-8081-9d2b-f23530d95157" class="bulleted-list" dir="auto"><li style="list-style-type:circle">单局存在加分上限75分</li></ul></li></ul><ul id="3f9ca81d-39fe-80fb-b366-d6eb122896c1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">隐性准则<ul id="3f9ca81d-39fe-8021-a139-c8a8d20378cd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">存活时间：不直接影响分数，但在玩家撤离失败时会作为隐性参考准则，存活时间长但没撤出来扣分会减少，存活时间短且没撤出来扣分会增加</li></ul><ul id="3f9ca81d-39fe-80da-8247-d5bba14bab34" class="bulleted-list" dir="auto"><li style="list-style-type:circle">越高分段的对局是否杀人、是否撤离对分数影响越大</li></ul><ul id="3f9ca81d-39fe-8086-88bf-f5770b450920" class="bulleted-list" dir="auto"><li style="list-style-type:circle">当淘汰的对手平均段位比当前玩家高很多时，击杀会有额外加成分</li></ul><ul id="3f9ca81d-39fe-800f-88ca-fb29ffa3e947" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可以排位的地图包含普通、机密、绝密，难度由低到高，难度高的图胜利加分越多，难度低的图胜利加分越少，且普通图有总获取分数上限</li></ul></li></ul><ul id="3f9ca81d-39fe-8007-9062-cce760fddc5e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">特殊规则<ul id="3f9ca81d-39fe-8047-8a14-c5a97560dce7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每日首胜加分，连胜加分，似乎没有跳段机制</li></ul></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-8087-a9cc-ddbcc96fd79d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-803f-aa8a-e22af3cb22b1" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-8045-bec6-d7dc6b7bcd45" class="bulleted-list" dir="auto"><li style="list-style-type:disc">搜打撤模式中局内玩法多样化，排位采用多方位评分标准有利于玩家正常游玩</li></ul><ul id="3fcca81d-39fe-8037-b980-d4168dfa8b74" class="bulleted-list" dir="auto"><li style="list-style-type:disc">高分段对局重视击杀率和撤离率：越高分段对玩家考察标准越全面</li></ul><ul id="3fcca81d-39fe-802c-a54d-e5988458dc4d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">在随时可以撤出的对局中，存活时间的存在能有效保证评分公平性</li></ul></div></aside><p id="3fdca81d-39fe-8029-a946-d18193b12aa1" class="" dir="auto">
+</p><h2 id="a2dca81d-39fe-8372-ae15-015da3b99506" class="" dir="auto">全面战场</h2><h3 id="3f9ca81d-39fe-8089-9d7d-d5fc1739a64f" class="" dir="auto">晋升之路</h3><figure id="3fbca81d-39fe-8047-9da0-f10620ffc796" class="image" style="text-align:center" data-notion-image="91E2F_TO7FIF2NY9JY.png" dir="ltr"><a href="fe16af1e382d1d2c.png"><img width="2560" height="1440" loading="lazy" style="width:672px" src="fe16af1e382d1d2c.png"/></a></figure><figure id="3fdca81d-39fe-80fa-928d-cc8694002178" class="image" data-notion-image="_CVC831_CJ752EZIW.png" dir="ltr"><a href="10f4578ef0458139.png"><img width="672" height="217" loading="lazy" style="width:528px" src="10f4578ef0458139.png"/></a></figure><ul id="3f9ca81d-39fe-8057-9750-f0e3f26d857c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">显性规则<ul id="3fbca81d-39fe-80c8-813f-e220c9760687" class="bulleted-list" dir="auto"><li style="list-style-type:circle">表现军功：根据局内分均得分计算加分</li></ul><ul id="3fbca81d-39fe-8046-b194-fdf060409c20" class="bulleted-list" dir="auto"><li style="list-style-type:circle">额外军功：根据模式和不同地图、不同阵营的获胜难易程度有额外加分</li></ul><ul id="3fbca81d-39fe-80cc-ac22-cc18195a240f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">特殊军功：中途加入加分，中途退出减分</li></ul><ul id="3fbca81d-39fe-8040-a88a-c9701a958f73" class="bulleted-list" dir="auto"><li style="list-style-type:circle">时长系数：局内游玩时间越长，系数越大，加分越多</li></ul></li></ul><ul id="3f9ca81d-39fe-80ad-a32f-cedbb8214973" class="bulleted-list" dir="auto"><li style="list-style-type:disc">隐性规则<ul id="3fcca81d-39fe-801a-8323-c7f8c6f6edc7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">段位越高，对分均得分的要求就越高，同一分均得分在高段位能加的分数比在低段位要少</li></ul></li></ul><ul id="3f9ca81d-39fe-8086-a43d-c4117e812070" class="bulleted-list" dir="auto"><li style="list-style-type:disc">特殊规则<ul id="3f9ca81d-39fe-8095-a2e2-d81dbc5ebc27" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每日首胜加分，连胜加分，似乎没有跳段机制</li></ul><ul id="3f9ca81d-39fe-80b1-8aa5-cd7621338831" class="bulleted-list" dir="auto"><li style="list-style-type:circle">只要在队伍里的排名足够靠前，分均得分足够，就可以加分，不一定需要对局胜利</li></ul><ul id="3f9ca81d-39fe-80b5-86d0-d689fc007b3d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可能存在平衡机制‌：当淘汰对手平均段位比当前玩家高很多时，击杀会有额外加成分</li></ul><ul id="3f9ca81d-39fe-8064-be2b-f3cd03e88995" class="bulleted-list" dir="auto"><li style="list-style-type:circle">部分限时活动提供限时排位双倍加分</li></ul><figure id="3f9ca81d-39fe-80f3-9050-c1a1fe897c04" class="image" style="text-align:center" data-notion-image="image%205.png" dir="ltr"><a href="d814a7675a9c94e9.png"><img width="690" height="415" loading="lazy" style="width:432px" src="d814a7675a9c94e9.png"/></a><figcaption>限时加分活动</figcaption></figure></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-8001-bf46-d0358403ae5f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-809d-aff5-c8cc7e244069" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-8067-be05-d0fd211803ed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">根据模式和不同地图、不同阵营的获胜难易程度有额外加分<ul id="3fcca81d-39fe-80ea-b720-efa15b3f52bf" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于大地图关卡设计的平衡性难以把控，有些地图天然对攻防某一方优势，所以加入这一条评分标准可以弥补关卡上天然存在的平衡不足</li></ul></li></ul><ul id="3fcca81d-39fe-80bb-9722-e65dc084091c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">以分均得分作为行为分评判标准而非总分<ul id="3fcca81d-39fe-804b-9c07-c78f4edfe587" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于存在中途加入的规则，中途加入的玩家总分大概率会不如在局内已经玩了很久的玩家，所以根据个人实际参战时间计算得分可以保证公平性</li></ul></li></ul><ul id="3fcca81d-39fe-80cb-ac27-e155af04a9c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">时长系数、中途加入与退出<ul id="3fcca81d-39fe-800c-9e52-f093a17017ce" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于大战场模式对局时间较长，支持随时加入随时退出，所以存在有玩家觉得自己所在阵营赢不了时直接退出游戏的情况，当系统中补速度赶不上玩家退出速度时，对局容易进入劣势方一边倒的恶性循环，而中途加入的玩家也会因为进入局势太劣的残局产生不公平感</li></ul><ul id="3fcca81d-39fe-80d7-b162-e3aed5f75c82" class="bulleted-list" dir="auto"><li style="list-style-type:circle">采用时长系数和中途加入加分、中途退出减分的评分规则，可以鼓励玩家努力完成对局，给予中途加入的玩家一定奖励帮助平衡玩家心理，给予中途退出玩家一定惩罚</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-80f2-944c-c8a6cd50cb24" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="3fcca81d-39fe-807e-9c40-f5b837b84341" class="" dir="auto">搜打撤和大战场评分规则特征：玩法多样性导向评分标准多样化，在不公平的核心玩法底色下尽力寻找平衡点，提升评分准确性</p></div></aside><h3 id="3f9ca81d-39fe-808b-92c6-d9762a4ef725" class="" dir="auto">胜者为王</h3><figure id="3fbca81d-39fe-8089-bf09-d0e6841d250b" class="image" data-notion-image="KA_(FXS8Q8QYH7O.png" dir="ltr"><a href="b6ae024e039c137e.png"><img width="2560" height="1440" loading="lazy" style="width:720px" src="b6ae024e039c137e.png"/></a></figure><ul id="3fcca81d-39fe-808b-bda1-e0f5ac83f819" class="bulleted-list" dir="auto"><li style="list-style-type:disc">显性规则<ul id="3fcca81d-39fe-80a4-9fa8-c63975c7ab26" class="bulleted-list" dir="auto"><li style="list-style-type:circle">结果积分：根据攻守阵营的不同、胜利失败与否、攻防阵线推进到哪一阶段进行计分</li></ul><ul id="3fcca81d-39fe-80ec-8992-c5e099f6175d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">补偿积分：中途加入补偿</li></ul><ul id="3fcca81d-39fe-80e0-8219-e3319b539ae4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">特殊积分：无明确说明，不确定评分规则</li></ul></li></ul><ul id="3fcca81d-39fe-809c-a918-e0eba429c79a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">隐性规则<ul id="3fcca81d-39fe-8074-8bba-dd6b73a4978a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">同阵营且完整参战的玩家结算时结果积分是一致的，不会依据个人行为表现而不同</li></ul></li></ul><ul id="3fcca81d-39fe-8024-a130-c2bc1196af81" class="bulleted-list" dir="auto"><li style="list-style-type:disc">特殊规则<ul id="3fcca81d-39fe-80f9-a3f5-ce9031f18176" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家特长标记：根据玩家在局内的不同行为给予的标记，该标记用于让局内队友互相了解各自擅长的玩法，当玩家在该行为的表现分上涨时，可以获得金色标记</li></ul><figure id="3fcca81d-39fe-80b8-a06b-f08517d919a5" class="image" style="text-align:center" data-notion-image="image%206.png" dir="ltr"><a href="e791eb4ae79a8a99.png"><img width="513" height="147" loading="lazy" style="width:496.9875183105469px" src="e791eb4ae79a8a99.png"/></a></figure></li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-805e-af92-da92c610cb11" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-80ff-8c8e-cc7454f3f55e" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-80c7-9055-c886d974e499" class="bulleted-list" dir="auto"><li style="list-style-type:disc">全队结果积分一致<ul id="3fcca81d-39fe-809d-821c-f6e8d8fb963b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">符合胜者为王模式强调整个队伍协同合作性的玩法基调，鼓励玩家服从指挥，做有利于团队胜利的行为，保障不同分工玩家的价值，不受个人数据“好看”与否的影响</li></ul></li></ul><ul id="3fcca81d-39fe-8030-af3a-d29a3657ac37" class="bulleted-list" dir="auto"><li style="list-style-type:disc">特长标记<ul id="3fcca81d-39fe-8080-8e74-d22f52cd608e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">该设计可以让玩家快速认识自己的队友，指挥官可以根据特长标记进行队伍整编，利于调配和分工合作</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-803b-b0af-e89bbccc0a73" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="3fcca81d-39fe-80e2-847e-ca5f68b93eb9" class="" dir="auto">胜者为王评分规则特征：评分统一化，强调团队合作，一切以团队胜利为主要目标</p></div></aside><p id="731ca81d-39fe-838c-9de9-81e1b3e667b3" class="" dir="auto">
+</p><h1 id="593ca81d-39fe-820f-859b-011ca7712973" class="" dir="auto">匹配逻辑</h1><h2 id="0c9ca81d-39fe-83fb-9ccb-813ef4bee1b4" class="" dir="auto">烽火地带</h2><ul id="3faca81d-39fe-8041-be68-fc4653a7e570" class="bulleted-list" dir="auto"><li style="list-style-type:disc">明确的匹配规则<ul id="3fcca81d-39fe-80e0-b673-c28701ac4163" class="bulleted-list" dir="auto"><li style="list-style-type:circle">明确的准入门槛：不同地图不同难度下对带入战备总价值的硬性要求，如绝密航天基地的战备准入价值为58w</li></ul><ul id="3fcca81d-39fe-80d2-8544-cf2e9938c8da" class="bulleted-list" dir="auto"><li style="list-style-type:circle">PC与移动端分池匹配</li></ul><ul id="3fcca81d-39fe-8013-befb-ea612d48a018" class="bulleted-list" dir="auto"><li style="list-style-type:circle">匹配兼顾玩家所在地区延迟，玩家更有可能匹配到同地区的玩家</li></ul></li></ul><ul id="3faca81d-39fe-80ca-a3ef-f0dfa756d841" class="bulleted-list" dir="auto"><li style="list-style-type:disc">推测的匹配规则<ul id="3fcca81d-39fe-801d-b04c-df04796aef59" class="bulleted-list" dir="auto"><li style="list-style-type:circle">带入的子弹等级、装备等级、枪械价值也会影响系统分配的对手，系统更有可能会选取装备类似的玩家进入对局</li></ul><ul id="3fcca81d-39fe-8061-9a5f-fd6114a1d3dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">野排满编队倾向匹配野排满编队，组排满编队倾向匹配组排满编队</li></ul><ul id="3fcca81d-39fe-80be-b40a-c479cf35989d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于局内会有装备差距，匹配颗粒度较大</li></ul><ul id="3fcca81d-39fe-808b-baa2-eb878245e0ae" class="bulleted-list" dir="auto"><li style="list-style-type:circle">排位模式和普通模式共池匹配（全面战场是明确共池）</li></ul><ul id="3fcca81d-39fe-80b2-9b4b-c2a052549cb9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">新老玩家分池，新手前几局匹配安插人机数量多，但不明确新手玩家什么时候会退出新手池</li></ul></li></ul><p id="694ca81d-39fe-83fa-bd0f-815fdff27886" class="" dir="auto">
+</p><h2 id="103ca81d-39fe-831f-a721-0142db224f01" class="" dir="auto">全面战场</h2><ul id="3fcca81d-39fe-803d-8808-fdcead6d8cf3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">明确的匹配规则<ul id="3fcca81d-39fe-8001-8384-f0f9431db402" class="bulleted-list" dir="auto"><li style="list-style-type:circle">PC与移动端分池匹配</li></ul><ul id="3fcca81d-39fe-8001-846d-ead910369b91" class="bulleted-list" dir="auto"><li style="list-style-type:circle">排位模式和普通模式共池匹配</li></ul><ul id="3fcca81d-39fe-80b2-8271-f742a788d346" class="bulleted-list" dir="auto"><li style="list-style-type:circle">普通排位中局内通常有相当数量的人机，胜者为王中局内全为真人</li></ul></li></ul><ul id="3fcca81d-39fe-802a-87b6-eee290367761" class="bulleted-list" dir="auto"><li style="list-style-type:disc">推测的匹配规则<ul id="3fcca81d-39fe-8033-9341-d4be4d4a5511" class="bulleted-list" dir="auto"><li style="list-style-type:circle">局内没有装备差距，一定程度按照玩家段位、MMR匹配队友或对手，但相较于传统射击竞技游戏颗粒度更大，没有段位上限限制，最低段位也有可能匹配到最高段位</li></ul><ul id="3fcca81d-39fe-8047-995e-e31f62a5c0f6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于人机数量通常较多，可能会控制胜率</li></ul><ul id="3fcca81d-39fe-8091-adbe-e294743743c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">单排倾向匹配单排，组排倾向匹配组排</li></ul><ul id="3fcca81d-39fe-800e-b59d-c01ebcf612d9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">全面战场、胜者为王共用一套MMR</li></ul></li></ul><p id="3fdca81d-39fe-8087-8108-cfc3a2679cd9" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fdca81d-39fe-80d2-8f55-d22146980bbe" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fdca81d-39fe-80bb-91b3-c4d3c5c78811" class="" dir="auto">设计思考</p><ul id="3fdca81d-39fe-808b-bdce-e91c56ec91a8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">为何排位和普通共池匹配<ul id="3fdca81d-39fe-8042-8979-f577f12956d0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大战场模式单局需匹配人数多，共池匹配可扩大搜索队列，提升匹配速度</li></ul><ul id="3fdca81d-39fe-80cb-8d53-f0f5ac985d77" class="bulleted-list" dir="auto"><li style="list-style-type:circle">共池成立前提——排位加分机制强调个人表现而非团队胜利，排位玩家和普通玩家在同一个队伍里面的表现差距互不影响</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📌" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-809c-b5e0-ee3433209eb5" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📌"></span></div><div style="width:100%"><p id="3fcca81d-39fe-8034-9106-f55436f012dc" class="" dir="auto">三角洲匹配逻辑特征：匹配颗粒度大，不特别强调公平性，而强调匹配速度——成立前提：玩家对玩法的不公平性有预期</p></div></aside><p id="a9cca81d-39fe-8392-8687-0109c533a38b" class="" dir="auto">
+</p><h1 id="cc9ca81d-39fe-828f-b17a-010bf9ff3f0a" class="" dir="auto">定级/赛季重置方式</h1><p id="3fcca81d-39fe-8033-867f-f440d830519a" class="" dir="auto">三角洲的排位段位采用的是赛季折算继承的方式，而非定级赛。</p><h2 id="3fcca81d-39fe-80e7-94ef-f5adebc89415" class="" dir="auto">排位解锁</h2><p id="3f9ca81d-39fe-80b1-813a-fe9e39f9ee10" class="" dir="auto">干员等级达到8级自动解锁排位模式，胜者为王模式需要达到校官及以上或跨赛季继承：上个赛季在普通排位达到统帅或在胜者为王历史最高段位达到过先锋也可直接解锁该模式。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-802e-a787-e200c0a7a831" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%"><p id="3fcca81d-39fe-8068-9a6c-d39098780f66" class="" dir="auto">对比守望先锋排位解锁条件：胜场解锁——赢得一定数量胜场才能解锁排位模式</p><p id="3fcca81d-39fe-80ff-b6ea-edc9d939aad0" class="" dir="auto">不同解锁条件表现出不同设计组基于自身游戏玩法给玩家制定的门槛目标，守望先锋希望玩家能在普通模式打下一定坚实基础后再进入排位竞技模式，体现强竞技性；三角洲的排位解锁条件简单，也是三角洲排位弱竞技性的体现。</p></div></aside><h2 id="03cca81d-39fe-83e1-908e-81e2fd000dcb" class="" dir="auto">烽火地带</h2><p id="c2fca81d-39fe-82f8-ba86-011eed97bbfd" class="" dir="auto">每赛季初根据上赛季段位进行段位折算重置，越高段位回退幅度越大，低段位回退幅度小或保持不变：上赛季巅峰玩家在新赛季会回到钻石段位，上赛季青铜白银的玩家在新赛季段位保持不变。</p><figure id="3fcca81d-39fe-802c-88a8-f98fcc0db32a" class="image" data-notion-image="image%207.png" dir="ltr"><a href="f6f6660be5bf22ca.png"><img width="886" height="357" loading="lazy" style="width:720px" src="f6f6660be5bf22ca.png"/></a><figcaption>重置对应参考</figcaption></figure><h2 id="cd6ca81d-39fe-823d-8b23-01a126ad300e" class="" dir="auto">全面战场</h2><p id="57eca81d-39fe-820e-941b-81494b8ee7a1" class="" dir="auto">每赛季初根据上赛季段位进行段位折算重置，越高段位回退幅度越大，低段位回退幅度小或保持不变：上赛季统帅玩家在新赛季会回到尉官段位，上赛季青铜白银的玩家在新赛季段位保持不变。</p><p id="3fcca81d-39fe-8075-bc18-ebc55d92532b" class="" dir="auto">每赛季初胜者为王模式都会重新判断玩家段位是否符合模式解锁条件，同时也会对上赛季段位进行折算重置。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-8076-9bdf-f62e44fbbb56" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-806f-b5af-e5f4bf885aa4" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-803b-9353-d75c8c3e0d27" class="bulleted-list" dir="auto"><li style="list-style-type:disc">为什么选择折算继承的形式<ul id="3fcca81d-39fe-80bf-b0e5-c92e9aaa7006" class="bulleted-list" dir="auto"><li style="list-style-type:circle">奖励重置，让玩家在新赛季有新的目标追求，同时又在一定程度上认可玩家在上赛季的努力</li></ul></li></ul><ul id="3fcca81d-39fe-80bf-bbaa-d12c25a95b07" class="bulleted-list" dir="auto"><li style="list-style-type:disc">新赛季玩家的MMR是否也会随着段位重置<ul id="3fcca81d-39fe-803b-b01e-d0e33f89c23f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">体感上不会重置，MMR变化幅度不大，匹配的对手和队友水平仍然和上赛季相当</li></ul></li></ul></div></aside><p id="e6eca81d-39fe-8339-8458-819c86d5f06e" class="" dir="auto">
+</p><h1 id="70dca81d-39fe-8299-b2da-017e40f74797" class="" dir="auto">奖励体系</h1><h2 id="61dca81d-39fe-8234-9c0c-01181ac36563" class="" dir="auto">基础奖励和对应段位</h2><h3 id="3fcca81d-39fe-80c1-99e6-f9ad8f10dc6e" class="" dir="auto">早期版本段位奖励</h3><figure id="3fbca81d-39fe-80a6-b5ba-d5de4617f72b" class="image" data-notion-image="image%208.png" dir="ltr"><a href="ce1d9c8b3986e8bb.png"><img width="1305" height="603" loading="lazy" style="width:816px" src="ce1d9c8b3986e8bb.png"/></a><figcaption>最早期段位奖励</figcaption></figure><h3 id="3fcca81d-39fe-807c-95cd-ec75c10be38d" class="" dir="auto">当今版本段位奖励</h3><figure id="3fcca81d-39fe-807e-a1ad-c6de808c2bd4" class="image" data-notion-image="image%209.png" dir="ltr"><a href="27c4f763e695aa85.png"><img width="3684" height="3860" loading="lazy" style="width:624px" src="27c4f763e695aa85.png"/></a></figure><figure id="3fcca81d-39fe-8033-b5d0-f6bb080b0a99" class="image" data-notion-image="image%2010.png" dir="ltr"><a href="eece88d423be165a.png"><img width="3684" height="3860" loading="lazy" style="width:624px" src="eece88d423be165a.png"/></a></figure><p id="3fcca81d-39fe-8083-af1c-f8edc18cb6f5" class="" dir="auto">
+</p><p id="3fcca81d-39fe-80fb-930a-e2e5db944aaa" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-80ac-aeea-dec2f50e79fc" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-8026-b165-c64a1ad37029" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-80c7-92f4-e7c436a32563" class="bulleted-list" dir="auto"><li style="list-style-type:disc">新老版本的排位奖励差异体现出<ul id="3fcca81d-39fe-80f9-af4d-dfc304fae2ba" class="bulleted-list" dir="auto"><li style="list-style-type:circle">游戏的收藏品丰富度在上升，但排位奖励的外观驱动、社交荣誉身份驱动导向不变</li></ul></li></ul><ul id="3fcca81d-39fe-8012-a710-f778a62fbb50" class="bulleted-list" dir="auto"><li style="list-style-type:disc">大部分奖励都需要达到该段位后进行5场游戏方可解锁的原因<ul id="3fcca81d-39fe-800f-9a2b-e0a6573e51d2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确保玩家水平配得上奖励</li></ul><ul id="3fcca81d-39fe-808a-b164-d39cf0246e1b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家在打这5场过程中会积攒下一段晋升进度，可以诱使玩家建立新的上分目标，提升玩家活跃度和冲分动力</li></ul></li></ul></div></aside><h2 id="3fcca81d-39fe-8037-b91e-f1459f4a6da6" class="" dir="auto">高阶奖励</h2><ul id="82bca81d-39fe-825f-9897-811dadce11a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">国标、省标、玩法专精标</li></ul><ul id="3fcca81d-39fe-8043-b37a-f9a3731dc95c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">获取方式：在排行榜前一百名内获得榜单对应称号标，部分称号为限时称号，每周重置</li></ul><div id="3fcca81d-39fe-808a-9b05-ff4cff23fa60" class="column-list" data-notion-column-list="" dir="auto"><div id="3fcca81d-39fe-8046-86b6-f51f67a4234b" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="3fcca81d-39fe-808c-9c9d-e4c803a0cb61" class="image" data-notion-image="image%2011.png" dir="ltr"><a href="5ff65494e34641a8.png"><img width="369" height="78" loading="lazy" style="width:352.9624938964844px" src="5ff65494e34641a8.png"/></a><figcaption>段位榜国标</figcaption></figure></div><div id="3fcca81d-39fe-8009-8209-e2e12ec6d366" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="3fcca81d-39fe-80e5-9d71-f6171f52ca5c" class="image" data-notion-image="image%2012.png" dir="ltr"><a href="d0092e02b66040da.png"><img width="369" height="79" loading="lazy" style="width:352.9375px" src="d0092e02b66040da.png"/></a><figcaption>段位榜省标</figcaption></figure></div><div id="3fcca81d-39fe-8047-a1d0-e4ba6206b64a" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="3fcca81d-39fe-80dd-95ca-c693be9302ae" class="image" data-notion-image="image%2013.png" dir="ltr"><a href="3f0aff696fd24c76.png"><img width="372" height="80" loading="lazy" style="width:355.95001220703125px" src="3f0aff696fd24c76.png"/></a><figcaption>击杀榜省标（玩法专精标之一）</figcaption></figure></div></div><figure id="3fcca81d-39fe-809b-8dae-e0e895c62afe" class="image" data-notion-image="image%2014.png" dir="ltr"><a href="4e9d57b3c15b66ab.png"><img width="959" height="540" loading="lazy" style="width:720px" src="4e9d57b3c15b66ab.png"/></a><figcaption>不同玩法对应不同的排行榜，根据段位分或不同行为表现数据分排名</figcaption></figure><p id="d7dca81d-39fe-83b8-9428-81f600250abd" class="" dir="auto">
+</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="3fcca81d-39fe-80fc-a54f-ec840eeb248a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="3fcca81d-39fe-80ab-b5e5-cecd3a423f77" class="" dir="auto">设计思考</p><ul id="3fcca81d-39fe-80c3-b14e-c987a85f433c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">多样化的排行榜和称号作为荣誉身份驱动，极大地丰富了高段位玩家的目标追求</li></ul><ul id="3fcca81d-39fe-80e1-a91a-ca6cdf9916c8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">兼顾不同玩法类型，为更多玩家制造获得荣誉的机会，提升玩家冲榜积极性</li></ul><ul id="3fcca81d-39fe-80c1-8c1a-fd9c343f3647" class="bulleted-list" dir="auto"><li style="list-style-type:disc">每周重置：促进玩家保持活跃，提供更多上榜机会</li></ul></div></aside><h1 id="664ca81d-39fe-8284-9bef-01be214ad1ee" class="" dir="auto">优点和缺陷</h1><h2 id="b3fca81d-39fe-8262-9a52-01413ac48c71" class="" dir="auto">优点</h2><ul id="c9dca81d-39fe-8287-ba15-015fd5cd0143" class="bulleted-list" dir="auto"><li style="list-style-type:disc">排行榜机制深挖了高段位玩家的目标追求，并提供充足的机会，令不同地区、擅长不同玩法的玩家能积极参与进来</li></ul><ul id="415ca81d-39fe-83bc-b006-01bfea3c70db" class="bulleted-list" dir="auto"><li style="list-style-type:disc">排位准入门槛低，虽然不完善，但有意识地在做多维度评分标准，降低排位前期的难度，鼓励更多玩家参与进来</li></ul><p id="f49ca81d-39fe-8309-9bb4-81e888ce5ca2" class="" dir="auto">
+</p><h2 id="545ca81d-39fe-8399-9709-81d7f64a4c44" class="" dir="auto">缺陷</h2><ul id="5c8ca81d-39fe-83fd-9ede-01740337b037" class="bulleted-list" dir="auto"><li style="list-style-type:disc">巅峰之下的玩家目标追求过少<ul id="3fcca81d-39fe-8004-b083-f43699a4f48e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">纵观整个排位基础奖励中，紫皮的吸引力较强，最强的是最高段位的称号奖励，其他奖励如干员名片、头像这类社交物品可替代性过强，收藏价值低，且在三角洲本身的社交系统中展示窗口很小，局内外都很难让人看到</li></ul><ul id="3fcca81d-39fe-8047-806f-db3b7a6c940b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">奖励吸引力不足，展示窗口不够，巅峰之下玩家每晋级一个大段获得的正反馈很少，而开启排位又会令游戏变得相对高压，被影响的游戏体验和得到的奖励间不成正比，故而无法驱动玩家活跃</li></ul></li></ul><ul id="cdcca81d-39fe-8225-b09d-81b6f351a48a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">排位评分标准逐步趋向单一，重结果而轻过程导致对玩家游玩方式产生了异化作用<ul id="3fdca81d-39fe-808f-b07b-e7a89947846b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">单一评价体系在强调公平竞技性的游戏中没问题，但不适合三角洲的玩法模式，也不符合制作人提出的“赢无定义”Slogan</li></ul><ul id="512ca81d-39fe-83ad-b954-013e97d1caad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">理想状态：<ul id="3fdca81d-39fe-8080-ab81-f8c255150141" class="bulleted-list" dir="auto"><li style="list-style-type:square">排位采用对局表现综合评分的方式，而非单一击杀考核的标准，行为表现分+实际KDA的多维评分标准降低排位赛的进入和技术门槛，弱竞技性鼓励更多玩家积极参与到排位系统中，普通玩家只要足够活跃就可以上分拿到奖励，以排行榜和巅峰赛的形式再去划分高水平玩家的追求目标</li></ul></li></ul><ul id="f2dca81d-39fe-826f-89a7-015fea498f4d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">实际状态：<ul id="665ca81d-39fe-830e-9cf0-01ee8ec9d0eb" class="bulleted-list" dir="auto"><li style="list-style-type:square">烽火地带中高段位中严重依赖杀人+撤离加分，其他行为维度对加分影响极低——玩家选择：只打，不搜；大量非杀手型鼠鼠玩家和没有固排的玩家直接放弃排位上分</li></ul><ul id="18cca81d-39fe-83e7-8b5d-8161528180c9" class="bulleted-list" dir="auto"><li style="list-style-type:square">大战场过分追求分均得分，高段位中对分均得分的要求更高——玩家选择：杀人拿分效率高，只做捞分快的，占点、救人、反载这些对团队有重要战术价值的行为得分效率过低，影响分均得分的事就不做了</li></ul><ul id="3fdca81d-39fe-8083-a619-f8131884cc41" class="bulleted-list" dir="auto"><li style="list-style-type:square">评价体系在越高段位越倾向单一，背离了游戏强调的沙盒化、多样化的玩法核心基调，与三角洲排位”弱竞技“和”活跃驱动“的特点矛盾</li></ul></li></ul><ul id="6e5ca81d-39fe-8314-87cb-81272df6ec8c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">非单一击杀考核标准下考验对各玩法评分权重的设计，如反载、救人或占点这样对胜利有重要战术价值的行动所加分数反而比单纯杀人、捞人机加分要少，无法鼓励玩家在对局中的正向行为</li></ul><ul id="eb4ca81d-39fe-831b-9c87-81aff039cadb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">排位中行为表现分在结算页面没有明确显示，玩家不清楚规则，同时也没有对玩家各种具有战术价值的行为给予相应的正向反馈<p id="de9ca81d-39fe-8235-aaf7-019397ee9944" class="" dir="auto">
+</p></li></ul></li></ul><h2 id="ef7ca81d-39fe-821b-8635-81e732e9544f" class="" dir="auto">改进</h2><ul id="c5fca81d-39fe-83ce-bb71-81b4fa686951" class="bulleted-list" dir="auto"><li style="list-style-type:disc">丰富排位奖励，增加玩家目标追求，不用打到最高段位，也能拿到不错的奖励：皮肤白板+升级<ul id="3fcca81d-39fe-80d5-9336-ddd72e728c01" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家在低段位如黄金获得白板皮肤，后续每晋升一个大段升级该皮肤的外观效果</li></ul><ul id="3f8ca81d-39fe-8043-82a7-e8b6f76a1650" class="bulleted-list" dir="auto"><li style="list-style-type:circle">最适合投放的外观奖励：干员击杀盒子外观、兵种道具外观<ul id="3f8ca81d-39fe-80d0-9846-f35061bb3720" class="bulleted-list" dir="auto"><li style="list-style-type:square">原因：有较长展示窗口，自己能看到，局内其他人也可以看到，且目前游戏内稀缺性较大，收藏价值高，与商业化内容不冲突</li></ul><ul id="3fcca81d-39fe-808c-afae-fe25697e5579" class="bulleted-list" dir="auto"><li style="list-style-type:square">可升级内容<ul id="3fdca81d-39fe-80a8-a5fe-d1600a0aa0a6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">干员击杀盒子：盒子外观升级、盒子打开特效、击杀者名称显示特效</li></ul><ul id="3fdca81d-39fe-80c5-b9e5-cdf201e5427f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">兵种道具：四个不同兵种的道具都可以设计皮肤投放进奖励链</li></ul></li></ul></li></ul><ul id="3fdca81d-39fe-805e-bb10-c7b33525ed85" class="bulleted-list" dir="auto"><li style="list-style-type:circle">存在阻碍/隐患<ul id="3fdca81d-39fe-80a5-ae9c-eb1dd454e714" class="bulleted-list" dir="auto"><li style="list-style-type:square">外观产能压力</li></ul><ul id="3fdca81d-39fe-809a-93e4-db5b2588458b" class="bulleted-list" dir="auto"><li style="list-style-type:square">外观投放在活跃与商业化规划之间的取舍问题</li></ul></li></ul></li></ul><ul id="3f8ca81d-39fe-809a-b1d8-ebdfa2c8d986" class="bulleted-list" dir="auto"><li style="list-style-type:disc">大战场降低分均得分对结算分数的影响权重，根据行为的战术重要性制定各维度游玩行为的加分权重，最后计算综合得分，并在结算页面展示玩家的各个行为表现分<ul id="3fcca81d-39fe-80f2-a9a6-c8be7a11acc4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">如反载具这样耗时长但对团队价值高的行为权重更高，如对团队缺乏的特定职能进行额外加分</li></ul><ul id="3fcca81d-39fe-80fd-97f0-dd67df3ea489" class="bulleted-list" dir="auto"><li style="list-style-type:circle">考虑分均得分而不只依赖分均得分的设计：保证对玩家实际参战时间和局内宏观表现的基础判断，同时用多维度的评价标准对玩家在局内的实际行为表现进行进一步动态判断</li></ul><ul id="3fdca81d-39fe-8032-a2dc-f63bd90d306a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">结算展示表现得分，对玩家不同的行为表现给予正向反馈，鼓励玩家正向行为</li></ul><figure id="3fdca81d-39fe-8069-b660-dd34693c7872" class="image" style="text-align:center" data-notion-image="image%2015.png" dir="ltr"><a href="cf044f9ceaed77d5.png"><img width="1008" height="467" loading="lazy" style="width:864px" src="cf044f9ceaed77d5.png"/></a><figcaption>ARC Raiders结算界面：将每一个玩家行为列出并计算得分</figcaption></figure><ul id="3fdca81d-39fe-8011-b7d6-f95440992aee" class="bulleted-list" dir="auto"><li style="list-style-type:circle">存在阻碍/隐患<ul id="3fdca81d-39fe-8005-a6c4-e8872a933a41" class="bulleted-list" dir="auto"><li style="list-style-type:square">亮出得分细则容易让玩家找到上分最优解</li></ul></li></ul></li></ul><ul id="3fcca81d-39fe-80d5-a26e-d1fa48a7404d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">若仍然以分均得分为考核标准，也可以是直接上调占点、反载、救人等行为的得分<ul id="3fdca81d-39fe-8026-a424-ea6cbdb7e603" class="bulleted-list" dir="auto"><li style="list-style-type:circle">存在阻碍/隐患<ul id="3fdca81d-39fe-8093-b33c-cf0472577601" class="bulleted-list" dir="auto"><li style="list-style-type:square">上调幅度难以定裁，各个行为的得分设计难以平衡</li></ul></li></ul></li></ul><p id="6f7ca81d-39fe-82a1-8ba1-81b6941af07a" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>

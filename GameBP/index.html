@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>第六节作业 三角洲行动和守望先锋BP拆解与差异对比</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+a.bookmark {
+	max-height: none;
+	overflow: hidden;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	min-width: 0;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	min-width: 0;
+	/* Let the text set the card height, not the cover's intrinsic size. */
+	contain: size;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	white-space: normal;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.bookmark-info > .bookmark-href {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style><style>/* Local reading and navigation */
+:root { --ink:#353632; --sub:#515b63; --rule:#e5e6e4; --link:#215f88; }
+#contents {
+  counter-reset: chapter;
+  white-space:normal;
+  margin:0 0 2.4rem;
+  color:var(--ink);
+  border-bottom:1px solid var(--rule);
+  scroll-margin-top:1.8rem;
+}
+.toc-title {font-size:1.5rem; font-weight:650; margin-bottom:.6rem; letter-spacing:.02em}
+.toc-group {
+  counter-increment: chapter; display:grid;
+  grid-template-columns: minmax(11.5rem,25%) 1fr;
+  align-items:start; gap:.25rem 1rem;
+  padding:.75rem 0; border-top:1px solid var(--rule);
+}
+#contents a { text-decoration:none; line-height:1.85rem; display:inline-block; width:fit-content; }
+#contents a:is(:hover,:focus-visible), .ref:hover { color:var(--link);text-decoration:underline; text-underline-offset:.23em; }
+.chapter {font-size:1.06rem; font-weight:650}
+.chapter::before {content:counter(chapter, decimal-leading-zero);font:500 .84rem/1.8 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums; color:#52748b; margin-right:.9rem; vertical-align:.06rem;letter-spacing:.04em}
+.toc-sections {display:grid; gap:.25rem;}
+.toc-game {display:grid;grid-template-columns:7.75rem 1fr;}
+.topic {font-weight:600; font-size:.96rem}
+.toc-links {display:flex; flex-wrap:wrap; column-gap:clamp(1rem, 3vw, 2rem); align-items:baseline;}
+.part {font-size:.94rem; color:var(--sub);}
+.ref {color:var(--link);text-underline-offset:.2em;text-decoration-thickness:1px;}
+.page-body [id] {scroll-margin-top:clamp(1.5rem,8vh,4.5rem)}
+.page-body .table-scroll {overflow-x:auto; margin-top:1em;}
+.page-body .table-scroll table {margin:0;}
+.page-body .callout > div {min-width:0}
+.page-body .callout > div:first-child {flex-shrink:0}
+.page-body .callout > div:nth-child(2) {flex:1;}
+.page-body .image img {height:auto; display:block; margin:0 auto;}
+.enlarge {display:inline-block; max-width:100%; border:none; padding:0; background:transparent; font:inherit; color:inherit; cursor:zoom-in; vertical-align:top;}
+:focus-visible {outline:2px solid #357dad; outline-offset:3px;}
+@media screen {
+  body {width:calc(100% - 3rem); overflow-wrap:anywhere; }
+  article.sans {font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;}
+  .page-body :is(h1,h2,h3,blockquote,ul,table):target {animation:locate 2.5s ease-out;}
+  @keyframes locate {0%,45% {background-color:#fff1bf} 100% {background-color:transparent}}
+  .page-body .simple-table:target {animation-name:locate-table;}
+  @keyframes locate-table {0%,45% {outline:2px solid #4784a9;outline-offset:-2px} 100%{outline:2px solid transparent;outline-offset:-2px}}
+  .page-title {font-size:clamp(1.6rem,3.88vw,2.25rem); line-height:1.3; text-wrap:balance}
+  summary {cursor:pointer}
+  .return-link {
+    position:fixed; bottom:max(1.3rem,env(safe-area-inset-bottom)); right:max(1.3rem,calc((100vw - 900px)/2 - 7.5rem));
+    display:flex; align-items:center; gap:.32rem; font:500 14px/1.3 "Microsoft YaHei",sans-serif;
+    color:#40494f; border:1px solid #d9dcde; background:rgba(255,255,255,.96); border-radius:1.4rem; padding:.55rem .88rem;
+    box-shadow:0 2px 8px #18233012; text-decoration:none; z-index:2;
+  }
+  .return-link[hidden] {display:none}
+  .return-link:hover {color:var(--link);border-color:#9cb6ca;}
+}
+@media screen and (max-width:840px) {
+  .toc-group {grid-template-columns:10rem 1fr}
+  .toc-game {grid-template-columns:6.6rem 1fr}
+  .toc-links {column-gap:1.05rem}
+}
+@media screen and (max-width:690px) {
+  body {margin:1.25rem auto 4.5rem; width:calc(100% - 2.25rem); line-height:1.65}
+  .page-body h1 {font-size:1.6rem}
+  .page-body .table-scroll table {min-width:40rem;}
+  .page-body h2 {font-size:1.32rem}
+  .page-body h3 {font-size:1.16rem}
+  .toc-group {display:block; padding:.6rem 0;}
+  .toc-sections:not(:empty) {margin:.4rem 0 .05rem 2rem;gap:.52rem;}
+  .toc-game {display:block}
+  .toc-links {column-gap:1rem}
+  .part {font-size:.9rem}
+  .page-body .callout {padding:.85rem;}
+  .page-body .callout > div:first-child {font-size:1.15rem !important;}
+  .page-body :is(ol,ul) {padding-left:1.25em}
+  .indented {padding-left:1.15em;}
+  .return-link {right:.7rem;bottom:max(.8rem,env(safe-area-inset-bottom));padding:.5rem .72rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .page-body [id]:target {animation:none!important}
+}
+@media print {
+  .return-link,#viewer {display:none!important}
+  #contents {break-inside:avoid;}
+  .page-body .table-scroll {overflow:visible}
+  .page-body .simple-table :is(td,th) {min-width:0; overflow-wrap:anywhere}
+}
+/* The full-resolution PNG lives only in its original figure. */
+#viewer {white-space:normal; margin:0; padding:0; border:0; max-width:none; max-height:none; width:100%; height:100%; background:#17191ded; color:#fff}
+#viewer::backdrop {background:#101318b0}
+html:has(#viewer[open]) {overflow:hidden;}
+#viewer .stage {position:absolute; inset:0; display:flex; overflow:auto; overscroll-behavior:contain; align-items:flex-start; cursor:zoom-out;}
+#viewer .stage img {display:block; margin:auto; max-width:100%; max-height:100%; width:auto; height:auto; cursor:zoom-in; user-select:none; -webkit-user-drag:none; flex:none; background:#fff;}
+#viewer .stage.full img {max-width:none;max-height:none;cursor:grab}
+#viewer .stage.drag img {cursor:grabbing}
+#viewer .controls {position:absolute; right:1.15rem; top:1rem; display:flex; gap:.5rem;}
+#viewer button {display:grid;place-items:center; width:40px; height:40px;border-radius:50%;border:1px solid #ffffff66; color:white;background:#202429df;cursor:pointer;}
+#viewer button:hover {background:#3d4955}
+#viewer .full + .controls .plus {display:none}
+</style><link rel="icon" href="../cat.svg"></head><body><article id="41fca81d-39fe-805d-b479-de46d5b763ad" class="page sans"><header><h1 class="page-title" dir="auto">第六节作业 三角洲行动和守望先锋BP拆解与差异对比</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><figure id="41fca81d-39fe-8075-a34a-f460a5ab292b" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看课后作业要求：对比两款主流射击游戏的通行证系统，并提出优化设计" aria-haspopup="dialog"><img style="width:703.9874877929688px" src="4cd93d74994f097f.png" width="726" height="139" alt="课后作业要求：对比两款主流射击游戏的通行证系统，并提出优化设计"></button></figure><figure id="41fca81d-39fe-8075-a879-f842e0f1d356" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看核心业务流程管理，从目标、商品定义、规则和数值到经济校验、埋点与复盘" aria-haspopup="dialog"><img loading="lazy" style="width:638.3875122070312px" src="6d373a020741e6f2.png" width="863" height="397" alt="核心业务流程管理，从目标、商品定义、规则和数值到经济校验、埋点与复盘"></button></figure><p id="437ca81d-39fe-80e7-990f-d490e5830cee" class="" dir="auto">
+</p><nav id="contents" aria-label="目录"><div class="toc-title">目录</div><div class="toc-group"><a class="chapter" href="#437ca81d-39fe-803f-8016-f6c5f238a9cc">总览</a><div class="toc-sections"></div></div><div class="toc-group"><a class="chapter" href="#437ca81d-39fe-8090-8ec2-f25d5bde491b">BP组成与规则</a><div class="toc-sections"><div class="toc-game"><a class="topic" href="#437ca81d-39fe-800b-a0d7-cc7be2475961">三角洲行动</a><div class="toc-links"><a class="part" href="#438ca81d-39fe-80d3-bcc8-f57fdeb10ef8">目的和预期</a><a class="part" href="#439ca81d-39fe-80c9-a0ee-d90f720f33a4">商品定义</a><a class="part" href="#439ca81d-39fe-8068-a528-d16a3b82de0a">规则</a><a class="part" href="#439ca81d-39fe-8025-942c-d20fb8f70625">数值计算</a></div></div><div class="toc-game"><a class="topic" href="#437ca81d-39fe-80c6-9dc3-f7e96c8e4aa6">守望先锋</a><div class="toc-links"><a class="part" href="#439ca81d-39fe-8063-a8f8-c3f38885aa7c">目的和预期</a><a class="part" href="#439ca81d-39fe-803c-8fee-d887dba651bb">商品定义</a><a class="part" href="#439ca81d-39fe-800b-89fb-c6aae1f732d5">规则</a><a class="part" href="#439ca81d-39fe-804d-87bb-f94a2b284af8">数值计算</a></div></div><div class="toc-game"><a class="topic" href="#439ca81d-39fe-808c-b998-e6c0279dda84">BP经验校验</a></div></div></div><div class="toc-group"><a class="chapter" href="#437ca81d-39fe-802b-8ef8-fd6d8651b700">差异对比</a><div class="toc-sections"><div class="toc-links"><a class="part" href="#43cca81d-39fe-8046-b300-f123c0f80cee">导流策略</a><a class="part" href="#43cca81d-39fe-805f-a912-c0f60cfcec5d">活跃预期管理</a><a class="part" href="#43cca81d-39fe-80ef-9c66-e82c34d95802">功能型与外观型奖励</a><a class="part" href="#43cca81d-39fe-80bc-8c98-e3b29999ef9b">返利策略</a><a class="part" href="#43cca81d-39fe-803a-8669-d64bcc08dc82">往期返场</a></div></div></div><div class="toc-group"><a class="chapter" href="#437ca81d-39fe-8052-ab35-ced3ba928f46">复盘与优化</a><div class="toc-sections"><div class="toc-game"><a class="topic" href="#437ca81d-39fe-801c-9aa2-eeb0825e6fd8">三角洲</a><div class="toc-links"><a class="part" href="#438ca81d-39fe-800e-bc46-c2421468a5c8">复盘总结</a><a class="part" href="#438ca81d-39fe-80d3-b148-c19312dd3dff">存在问题与优化</a></div></div><div class="toc-game"><a class="topic" href="#437ca81d-39fe-8048-ae19-fb8972f90a82">守望先锋</a><div class="toc-links"><a class="part" href="#437ca81d-39fe-80c1-b0fa-f5cd1f7d5256">复盘总结</a><a class="part" href="#43cca81d-39fe-8012-bdf0-d595e371d504">存在问题与优化</a></div></div></div></div></nav><h1 id="437ca81d-39fe-803f-8016-f6c5f238a9cc" class="" dir="auto">总览</h1><p id="438ca81d-39fe-805a-abcb-d4defdb7d164" class="" dir="auto">本文将选取三角洲行动和守望先锋的Battle Pass（战令）作对比拆解。</p><p id="438ca81d-39fe-8022-8f36-f8f9b67629ad" class="" dir="auto">首先笔者会根据商业化内容的落地流程顺序拆解两款游戏的BP组成与规则，再根据拆解内容将它们的BP设计进行差异对比，希望从对比中可以看到，不同玩法结构——搜打撤游戏与英雄制竞技射击游戏的BP设计思路的异同，它们之间有什么是可以相互吸收的，最后会对两款游戏的BP设计进行复盘，对照当初的设计目的，依托所能查到的部分数据表现来看其是否有达到相应的效果，总结其不足之处，并进行优化改进。</p><p id="437ca81d-39fe-807f-989d-f0d57214cf9d" class="" dir="auto">
+</p><p id="437ca81d-39fe-8004-9671-d3bd32eee09d" class="" dir="auto">
+</p><h1 id="437ca81d-39fe-8090-8ec2-f25d5bde491b" class="" dir="auto">BP组成与规则</h1><p id="438ca81d-39fe-801a-bdc7-cde4dd930a76" class="" dir="auto">本小节会依据以下结构对两款游戏BP进行拆解：</p><blockquote id="438ca81d-39fe-80ca-b79c-c4df7d9ac27c" class="" dir="auto"><strong>目的和预期</strong></blockquote><p id="439ca81d-39fe-8036-a52e-c3785517763f" class="" dir="auto">在Gaas型游戏中，某个模块的设计目的和预期不是一成不变、又或是一蹴而就的。在持续的更新运营中，制作组会高频接收数据和社区的反馈，并根据反馈不断地调整设计，一次次转变集成为现在的整体。因此，该模块会从游戏BP发展史入手，重点关注各版本中BP做出重大改变的关键节点，分析其变动目的，从而得出制作组战略方向的变化，由发展史和战略的转变中最终总结得出现存版本BP的设计目的与预期。</p><blockquote id="438ca81d-39fe-809d-bfb7-c5898eebf002" class="" dir="auto"><strong>商品定义</strong></blockquote><p id="439ca81d-39fe-800e-ab75-f4108d2ff729" class="" dir="auto">该模块会介绍游戏中BP承载的功能、内容物类型及其稀有度价值，以及BP的具体定价。</p><blockquote id="438ca81d-39fe-8000-a7ea-f01578b3ff35" class="" dir="auto"><strong>规则</strong></blockquote><p id="439ca81d-39fe-809b-adc5-f92d06ceacdc" class="" dir="auto">该模块会介绍游戏BP的具体运作规则，如持续周期、奖励投放架构、升级规则和追赶机制等。</p><blockquote id="438ca81d-39fe-8044-9bab-ce14e0666858" class="" dir="auto"><strong>数值计算</strong></blockquote><p id="439ca81d-39fe-8031-9001-f954d871365f" class="" dir="auto">笔者认为，BP的核心指标主要有两个：收入指标和活跃指标。对于收入指标，从外部不得而知，但笔者可以尝试在该模块探讨BP都有哪些定价基准。对于活跃指标，笔者将会结合BP规则计算游戏对玩家的活跃预期，分析其预期是否可照顾到各分层用户。</p><p id="43aca81d-39fe-804d-bbd0-d9328c33ba5e" class="" dir="auto">
+</p><h2 id="437ca81d-39fe-800b-a0d7-cc7be2475961" class="" dir="auto">三角洲行动</h2><p id="439ca81d-39fe-8056-9588-de22db6ada54" class="" dir="auto">由于三角洲搜打撤和大战场各自BP的框架类似，同时为了与守望先锋突出玩法差异化，这里将选取搜打撤作为代表分析。</p><h3 id="438ca81d-39fe-80d3-bcc8-f57fdeb10ef8" class="" dir="auto">目的和预期</h3><blockquote id="439ca81d-39fe-804c-b6bb-f9e6491664b6" class="" dir="auto"><strong>发展史与关键节点</strong></blockquote><p id="439ca81d-39fe-8004-9e19-ec296ab5393f" class="" dir="auto">三角洲行动于2024年公测，截止至2026.12，历经12个赛季，过程中，游戏内的玩法框架与商业化模式都保持相对稳定，但也存在一些优化更新内容，故在此简单介绍一下三角洲搜打撤模式的BP发展史和关键节点。</p><figure id="43bca81d-39fe-80d9-b4f2-d0360ce84482" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看三角洲行动战令演变时间轴" aria-haspopup="dialog"><img loading="lazy" style="width:5100px" src="76af80a9fbe262ad.png" width="5100" height="2364" alt="三角洲行动战令演变时间轴"></button></figure><details id="43bca81d-39fe-8003-8205-d02735083603" open="" class="toggle" dir="auto"><summary>2024.9-2025.1 第1赛季-第3赛季</summary><div class="indented"><ul id="43bca81d-39fe-8077-8a89-f9d1c98028bb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="43bca81d-39fe-80a1-a15a-f81b17b523bf" class="bulleted-list" dir="auto"><li style="list-style-type:circle">游戏公测，战令同步上线</li></ul><ul id="43bca81d-39fe-8056-800e-e8fcc0af55ae" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确立520三角币单模式 / 720三角币双模式礼包的定价档位</li></ul><ul id="43bca81d-39fe-801e-9aae-d18246186b59" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确立免费线领新干员，付费线领2*2 / 2*3安全箱的重要功能型奖励</li></ul><ul id="43bca81d-39fe-80b3-bdc4-f75e13f4b780" class="bulleted-list" dir="auto"><li style="list-style-type:circle">免费轨和付费轨均有三角券返利投放，且三角券均匀投放于整条战令路线中</li></ul><ul id="43bca81d-39fe-80b7-a314-cbfe12c30914" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确立每周经验获取上限为150000，每周一刷新的机制</li></ul></li></ul><ul id="43bca81d-39fe-805e-acac-dc61ce16472b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="43bca81d-39fe-8054-b1d6-eed3a82e0c17" class="bulleted-list" dir="auto"><li style="list-style-type:circle">双模式礼包优惠：鼓励玩家双模式游玩，为双模式横向引流</li></ul><ul id="43bca81d-39fe-80c3-bbd3-ded5b0cea31c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">为战令中添加功能型奖励：刚需的功能型奖励制造战令吸引力，玩家要活跃才能玩到新干员，要付费+活跃才能获取更多物资补给，提升留存率和付费转化率</li></ul><ul id="43bca81d-39fe-807c-adf6-e7366b53cb9c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角券返利+双货币隔离：返利诱导玩家进入二次消费循环，双货币隔离限制玩家通过攒币形式白嫖下期战令，或运作货币在商城系统中实现内循环</li></ul><ul id="43bca81d-39fe-80d0-bf85-f17ef6b2cd48" class="bulleted-list" dir="auto"><li style="list-style-type:circle">设置经验上限：遏制挂机脚本和代刷黑产；WAU平滑过渡，避免内容被玩家快速消耗后流失；涉及局外经济养成的玩法系统，需要一定程度地限制高低活跃用户间的资源积累和养成差距</li></ul></li></ul></div></details><details id="43bca81d-39fe-8025-ae38-f8b66c019ae4" open="" class="toggle" dir="auto"><summary>2025.4 第4赛季</summary><div class="indented"><ul id="43bca81d-39fe-804c-a3d3-d6a398a4bab9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="43bca81d-39fe-80ed-ad81-c3364b9eb900" class="bulleted-list" dir="auto"><li style="list-style-type:circle">部分重要奖励资源前置：传说枪械外观改为开通即获得，绝大部分三角券返利首周即可拿完</li></ul><ul id="43bca81d-39fe-805b-8267-f499895c1786" class="bulleted-list" dir="auto"><li style="list-style-type:circle">图灵砖、物流凭证投放量提升</li></ul><ul id="43bca81d-39fe-8067-816d-d2a805ec1ca3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">移除每日任务，奖励等价值平移至周末活动（*每日任务不产出战令经验，但因其对活跃要求影响较大，进而也会对战令推进度产生影响，所以将这条改动加进来作共同分析）</li></ul></li></ul><ul id="43bca81d-39fe-804c-8868-f53a911255e4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="43bca81d-39fe-80a7-aafa-ced660a2bc45" class="bulleted-list" dir="auto"><li style="list-style-type:circle">奖励大量前置：减负，以及进一步激励付费，提升转化率</li></ul><ul id="43bca81d-39fe-8042-ba35-e6a0bc4ca90f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">移除每日任务：减负，减少每日必须打卡的上班感，关照周末党、休闲玩家</li></ul></li></ul></div></details><details id="43bca81d-39fe-80c9-a5f9-c61ab2f5a7d1" open="" class="toggle" dir="auto"><summary>2025.7 第5赛季</summary><div class="indented"><ul id="43bca81d-39fe-808b-b178-f254dff87c86" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="43bca81d-39fe-80f0-a17f-df6448233cda" class="bulleted-list" dir="auto"><li style="list-style-type:circle">赛季末【战令经验获取加速】从早期的临时活动转为常态存在的赛季末追赶机制</li></ul></li></ul><ul id="43bca81d-39fe-802e-a955-c64e7c16cef5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="43bca81d-39fe-8065-b5ff-fdc707fca19d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">解决赛季中后期回流玩家因经验周上限无法打满而放弃战令购买的痛点，同时减轻玩家的活跃负担</li></ul></li></ul></div></details><details id="43bca81d-39fe-80f4-83a0-d8ceb8a86c22" open="" class="toggle" dir="auto"><summary>2026.9-2026.11 第11赛季-第12赛季</summary><div class="indented"><ul id="43bca81d-39fe-80fc-87bd-f88682505400" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="43bca81d-39fe-80f4-b70f-df5291ee13f3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">战备物资包内新增当前赛季限定子弹自选</li></ul><ul id="43bca81d-39fe-80e6-bf7f-f09d5d7f55b8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">医疗 / 物资自选包内新增【特别补给包】选项，开启有概率出高价值大红，大红奖池会随赛季动态更新</li></ul></li></ul><ul id="43bca81d-39fe-80de-8f57-daa4aab2aed1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="43bca81d-39fe-80ba-922b-fb014d8cd3a1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">强化BP奖励的赛季特色，资源补给绑定当前赛季生态</li></ul><ul id="43bca81d-39fe-807c-80b1-ea971dc890c9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">经过两年的积累，大量玩家已经具备相当的物资基础，推出特别补给包可重新焕发BP奖励对物资充裕玩家的吸引力，注入随机惊喜感</li></ul></li></ul></div></details><p id="439ca81d-39fe-80ab-a492-eaedd5fa760c" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80ee-bdcf-f3befae12fbb" class="" dir="auto"><strong>战略方向变化</strong></blockquote><ol type="1" id="43bca81d-39fe-80ae-a336-cad8cd17cfcc" class="numbered-list" start="1" dir="auto"><li>从卷日活➡️减负，关注重心移至WAU<ol type="a" id="43bca81d-39fe-8030-be8a-fe1ec1976209" class="numbered-list" start="1" dir="auto"><li>早期游戏内有每日任务</li></ol><ol type="a" id="43bca81d-39fe-807d-a5a7-f9efda487026" class="numbered-list" start="2" dir="auto"><li>后期取消每日任务，奖励等量迁移至周末活跃活动</li></ol></li></ol><ol type="1" id="43bca81d-39fe-804f-a512-d53c40cc529a" class="numbered-list" start="2" dir="auto"><li>从奖励均匀分布➡️部分重要奖励前置<ol type="a" id="43bca81d-39fe-80a9-bd79-c01bba7c9942" class="numbered-list" start="1" dir="auto"><li>早期战令将货币返利、皮肤投放均匀分布</li></ol><ol type="a" id="43bca81d-39fe-807a-8c0c-cc38ad0d5477" class="numbered-list" start="2" dir="auto"><li>后期货币返利和枪皮前置，购买后即刻 / 首周内获得大部分核心奖励</li></ol></li></ol><ol type="1" id="43bca81d-39fe-802e-99a7-d6f633942470" class="numbered-list" start="3" dir="auto"><li>赛季末追赶机制从无➡️有<ol type="a" id="43bca81d-39fe-804e-9e9f-f4b0459ba6ee" class="numbered-list" start="1" dir="auto"><li>早期战令中赛季末没有固定的追赶活动</li></ol><ol type="a" id="43bca81d-39fe-8020-8ca6-d9b244505c2b" class="numbered-list" start="2" dir="auto"><li>后期赛季末经验加速活动作为追赶机制常驻</li></ol></li></ol><ol type="1" id="43bca81d-39fe-80e0-b508-f77465a7859f" class="numbered-list" start="4" dir="auto"><li>从BP奖励与赛季内容脱钩➡️强化奖励与当季特色、生态联系<ol type="a" id="43bca81d-39fe-8072-97fd-e88b0c3f1ca0" class="numbered-list" start="1" dir="auto"><li>早期战令中奖励内容与当前赛季玩法内容关系不大，强调功能刚需性</li></ol><ol type="a" id="43bca81d-39fe-803a-9e6c-e17ab5efcba9" class="numbered-list" start="2" dir="auto"><li>后期战令中增加当季限定子弹、当季大红等内容，强调赛季主题联系性</li></ol></li></ol><p id="439ca81d-39fe-806e-8ebb-e8844f2bb975" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8056-b690-d47f5e380942" class="" dir="auto"><strong>现存BP设计目的和预期总结</strong></blockquote><p id="43bca81d-39fe-8024-b7c6-f384d90b984e" class="" dir="auto">游戏经过一系列变动促成现存实行的BP结构，从观察过往变动目的、战略方向的变化即可总结出现存BP的设计目的和预期：</p><ul id="43bca81d-39fe-80b8-a94d-fbf009c8e10e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">BP基础设计目的：稳活跃、创收入<ul id="43bca81d-39fe-80ca-99b8-e7622147a8a1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">依旧以功能型刚需奖励作为核心卖点之一：新干员解锁、安全箱、物资补给</li></ul><ul id="43bca81d-39fe-8090-93f0-c1195367a1fc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大方向减负，将关注重心从DAU转移到WAU，并设置赛季末追赶机制，适应更广阔的轻度玩家市场</li></ul><ul id="43bca81d-39fe-805f-b717-c7fbc1db6f87" class="bulleted-list" dir="auto"><li style="list-style-type:circle">保留每周经验上限，遏制挂机和灰产，确保WAU平滑过度，同时限制高低活玩家间的进度差距，最大程度上保证游戏的相对公平性</li></ul><ul id="43bca81d-39fe-80f2-bd89-ea2928a3e39d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">将部分核心奖励前置提升付费转化率，设置低负担的奖励分布，降低玩家付费时的决策阻力</li></ul><ul id="43bca81d-39fe-808d-a0a7-f28650933b61" class="bulleted-list" dir="auto"><li style="list-style-type:circle">货币返利诱导玩家进入二次消费循环</li></ul></li></ul><ul id="43bca81d-39fe-80fb-adfd-e48d6d2dfbf5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">其他设计目的：紧扣赛季主题内容，与赛季生态做联动<ul id="43bca81d-39fe-800d-a3bf-e6c7e05bb7fa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">战令中投入新干员、赛季限定子弹，服务于当前赛季玩法与经济生态环境，强化赛季特色</li></ul></li></ul><p id="439ca81d-39fe-80f7-90db-da8294e2eeb8" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-80c9-a0ee-d90f720f33a4" class="" dir="auto">商品定义</h3><blockquote id="439ca81d-39fe-8034-98fb-c62c4b41350a" class="" dir="auto"><strong>BP承载功能</strong></blockquote><ul id="439ca81d-39fe-80e5-9ff5-f7fe6a17a683" class="bulleted-list" dir="auto"><li style="list-style-type:disc">稳活跃，创收入：免费轨道保住大盘活跃，付费轨道提升ARPU，双模式礼包实现多模式横向导流</li></ul><ul id="439ca81d-39fe-80dc-a038-faee199382db" class="bulleted-list" dir="auto"><li style="list-style-type:disc">点券返利诱导玩家进入二次消费循环，提升付费转化率</li></ul><ul id="439ca81d-39fe-8089-98c5-f38e2d080c73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">功能型奖励如干员解锁、安全箱、装备子弹包等内容，为玩家局内外经济、战力提供基础保障，以资源保障力度的强弱诱使付费转化</li></ul><p id="43bca81d-39fe-80cc-83ec-dad7d38bead1" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-806b-a6f4-ef309501d5f7" class="" dir="auto"><strong>BP内容物类型及其稀有度价值</strong></blockquote><p id="43bca81d-39fe-803c-8f7a-df8d8c4bf187" class="" dir="auto">以S12赛季现存搜打撤战令奖励为参考。</p><div class="table-scroll"><table id="43aca81d-39fe-8027-a84f-ed90b6bc1f41" class="simple-table" dir="ltr"><tbody><tr id="43aca81d-39fe-8070-a845-c8523b903add" dir="ltr"><td class="block-color-yellow_background" style="width:128px"><strong>名称</strong></td><td class="block-color-yellow_background" style="width:127.66250610351562px"><strong>奖励类型</strong></td><td class="block-color-yellow_background"><strong>数量</strong></td><td class="block-color-yellow_background" style="width:86.6624984741211px"><strong>稀有度</strong></td><td class="block-color-yellow_background" style="width:111.6624984741211px"><strong>价值参考</strong></td><td class="block-color-yellow_background" style="width:154px"><strong>功能备注</strong></td></tr><tr id="43aca81d-39fe-80cb-99e3-db372371ce3f" dir="ltr"><td class="" style="width:128px">头像、军牌、喷漆、名片等</td><td class="" style="width:127.66250610351562px">社交资产</td><td class="">若干</td><td class="" style="width:86.6624984741211px">1-3🌟</td><td class="" style="width:111.6624984741211px">/</td><td class="" style="width:154px">常规填充物</td></tr><tr id="43bca81d-39fe-80fc-85d0-e6bc3c9f1487" dir="ltr"><td class="" style="width:128px">绿色枪皮</td><td class="" style="width:127.66250610351562px">枪皮</td><td class="">11</td><td class="" style="width:86.6624984741211px">2🌟</td><td class="" style="width:111.6624984741211px">商城单价18RMB</td><td class="" style="width:154px">低级皮肤奖励</td></tr><tr id="43aca81d-39fe-8059-bdaa-e3b4a501ec33" dir="ltr"><td class="" style="width:128px">图灵砖</td><td class="" style="width:127.66250610351562px">道具</td><td class="">20</td><td class="" style="width:86.6624984741211px">3🌟</td><td class="" style="width:111.6624984741211px">单价10w哈夫币</td><td class="" style="width:154px">额外填充物</td></tr><tr id="43aca81d-39fe-807d-bacc-f358a04e6210" dir="ltr"><td class="" style="width:128px">战备物流凭证</td><td class="" style="width:127.66250610351562px">道具</td><td class="">34</td><td class="" style="width:86.6624984741211px">3🌟</td><td class="" style="width:111.6624984741211px">单价1-3RMB</td><td class="" style="width:154px">额外填充物</td></tr><tr id="43aca81d-39fe-80cc-ba0e-ea1a93d6a946" dir="ltr"><td class="" style="width:128px">战备物资自选包、装备制式券</td><td class="" style="width:127.66250610351562px">道具</td><td class="">若干</td><td class="" style="width:86.6624984741211px">3🌟</td><td class="" style="width:111.6624984741211px">10w-60w哈夫币</td><td class="" style="width:154px">基础功能奖励</td></tr><tr id="43aca81d-39fe-8009-b691-c297aa369e6f" dir="ltr"><td class="" style="width:128px">蓝色枪皮</td><td class="" style="width:127.66250610351562px">枪皮</td><td class="">6</td><td class="" style="width:86.6624984741211px">3🌟</td><td class="" style="width:111.6624984741211px">商城单价38RMB</td><td class="" style="width:154px">普通皮肤奖励</td></tr><tr id="43cca81d-39fe-80a1-9dc2-c10f8cd8f601" dir="ltr"><td class="" style="width:128px">赛季安全箱体验天卡（2x2）</td><td class="" style="width:127.66250610351562px">装备权限</td><td class="">2</td><td class="" style="width:86.6624984741211px">3🌟</td><td class="" style="width:111.6624984741211px">/</td><td class="" style="width:154px">关键功能奖励</td></tr><tr id="43cca81d-39fe-8071-b499-d9c667f9e8d3" dir="ltr"><td class="" style="width:128px">赛季安全箱（2x2）</td><td class="" style="width:127.66250610351562px">装备权限</td><td class="">1</td><td class="" style="width:86.6624984741211px">4🌟</td><td class="" style="width:111.6624984741211px">/</td><td class="" style="width:154px">关键功能奖励</td></tr><tr id="43bca81d-39fe-80c7-a16e-d0c8849f3ddb" dir="ltr"><td class="" style="width:128px">紫色枪皮</td><td class="" style="width:127.66250610351562px">枪皮</td><td class="">6</td><td class="" style="width:86.6624984741211px">4🌟</td><td class="" style="width:111.6624984741211px">估算单价约80RMB</td><td class="" style="width:154px">中级皮肤奖励</td></tr><tr id="43bca81d-39fe-803e-abb2-ea9d3f7ad61d" dir="ltr"><td class="" style="width:128px">量子密钥</td><td class="" style="width:127.66250610351562px">道具</td><td class="">1</td><td class="" style="width:86.6624984741211px">4🌟</td><td class="" style="width:111.6624984741211px">商城单价6RMB</td><td class="" style="width:154px">保值道具</td></tr><tr id="43bca81d-39fe-803e-91ab-d36f2d2ac108" dir="ltr"><td class="" style="width:128px">新干员</td><td class="" style="width:127.66250610351562px">角色</td><td class="">1</td><td class="" style="width:86.6624984741211px">4🌟</td><td class="" style="width:111.6624984741211px">/</td><td class="" style="width:154px">关键功能奖励</td></tr><tr id="43bca81d-39fe-801c-a870-e09f1addbfbd" dir="ltr"><td class="" style="width:128px">赛季安全箱（2x3）</td><td class="" style="width:127.66250610351562px">装备权限</td><td class="">1</td><td class="" style="width:86.6624984741211px">4🌟</td><td class="" style="width:111.6624984741211px">/</td><td class="" style="width:154px">关键功能奖励</td></tr><tr id="43bca81d-39fe-800c-b54c-cb3af5cc746a" dir="ltr"><td class="" style="width:128px">金色枪皮</td><td class="" style="width:127.66250610351562px">枪皮</td><td class="">1</td><td class="" style="width:86.6624984741211px">5🌟</td><td class="" style="width:111.6624984741211px">估算单价约160RMB</td><td class="" style="width:154px">高级皮肤奖励</td></tr><tr id="43bca81d-39fe-809e-9bbe-f34f1a0bed8a" dir="ltr"><td class="" style="width:128px">三角券</td><td class="" style="width:127.66250610351562px">货币</td><td class="">520</td><td class="" style="width:86.6624984741211px">5🌟</td><td class="" style="width:111.6624984741211px">52RMB</td><td class="" style="width:154px">货币返利</td></tr><tr id="43bca81d-39fe-8068-a8bd-dc522ad413bf" dir="ltr"><td class="" style="width:128px">金色干员皮肤</td><td class="" style="width:127.66250610351562px">角色皮</td><td class="">1</td><td class="" style="width:86.6624984741211px">5🌟</td><td class="" style="width:111.6624984741211px">估算单价约220RMB</td><td class="" style="width:154px">终极奖励</td></tr></tbody></table></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43bca81d-39fe-80c5-ab72-ccfd0cce9236" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%"><p id="43bca81d-39fe-80f9-b62a-e1057b9e6f1d" class="" dir="auto">三角洲BP奖励潜规则：提升商城直购溢价，人为制造价差，制造“优惠”假象。</p></div></aside><p id="439ca81d-39fe-8058-a0f1-fc81dbe759cb" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8002-933b-eff3044d19d3" class="" dir="auto"><strong>定价</strong></blockquote><p id="439ca81d-39fe-80c8-b7a6-fbeb13953f9a" class="" dir="auto">单模式战令520三角币（=52RMB）</p><p id="439ca81d-39fe-8019-ad22-ce7cd67f18a7" class="" dir="auto">双模式战令礼包720三角币（=72RMB）</p><p id="43cca81d-39fe-805c-a21d-e7a153036365" class="" dir="auto">三角洲作战礼包640三角币（=64RMB），内含：+20战令等级，不包含付费轨奖励的解锁</p><p id="43aca81d-39fe-8059-b493-f77a019ca265" class="" dir="auto">*三角币只能现金直充</p><p id="43cca81d-39fe-80cf-aecd-db11508f1d7d" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-8068-a528-d16a3b82de0a" class="" dir="auto">规则</h3><blockquote id="439ca81d-39fe-80fe-8749-c654d387bdfa" class="" dir="auto"><strong>赛季周期</strong></blockquote><p id="43aca81d-39fe-80a0-beb1-e73ad4f3f56d" class="" dir="auto">截止到2026.12，游戏共经历12个赛季，赛季分常规赛季和短赛季，短赛季56-63天，长赛季70-77天。</p><p id="439ca81d-39fe-80db-bd1c-ceac552312e0" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8095-807f-d2b2b134a14c" class="" dir="auto"><strong>奖励投放架构</strong></blockquote><p id="43bca81d-39fe-80b7-aa32-f3bd86c550c6" class="" dir="auto">战令主体满级为80级，81-180级为延伸等级。</p><p id="43bca81d-39fe-8036-947c-f3403124d73f" class="" dir="auto"><strong>数量架构如下：</strong></p><div class="table-scroll"><table id="43bca81d-39fe-8012-8dc1-dfab4ad85b50" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43bca81d-39fe-80f9-9b01-f0294d0e7f21" dir="ltr"><th class="block-color-yellow_background simple-table-header" style="width:155px"><strong>名称</strong></th><th class="block-color-yellow_background simple-table-header" style="width:120.6624984741211px"><strong>奖励类型</strong></th><th class="block-color-yellow_background simple-table-header" style="width:84px"><strong>总数量</strong></th><th class="block-color-yellow_background simple-table-header" style="width:120.6624984741211px"><strong>免费轨所占数量</strong></th><th class="block-color-yellow_background simple-table-header" style="width:117.66250610351562px"><strong>付费轨所占数量</strong></th></tr></thead><tbody><tr id="43bca81d-39fe-802d-9095-cb5f1e989aa9" dir="ltr"><td class="" style="width:155px">头像、军牌、喷漆、名片等</td><td class="" style="width:120.6624984741211px">社交个性化物品</td><td class="" style="width:84px">若干</td><td class="" style="width:120.6624984741211px">若干</td><td class="" style="width:117.66250610351562px">若干</td></tr><tr id="43bca81d-39fe-804a-86b8-efe9b2b9f819" dir="ltr"><td class="" style="width:155px">图灵砖</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">20</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">20</td></tr><tr id="43bca81d-39fe-8032-8947-c4c841eb0816" dir="ltr"><td class="" style="width:155px">战备物流凭证</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">34</td><td class="" style="width:120.6624984741211px">5</td><td class="" style="width:117.66250610351562px">29</td></tr><tr id="43bca81d-39fe-805c-bef3-c6740966fd10" dir="ltr"><td class="" style="width:155px">战备物资自选包、装备制式券</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">若干</td><td class="" style="width:120.6624984741211px">若干</td><td class="" style="width:117.66250610351562px">若干</td></tr><tr id="43bca81d-39fe-80dc-9469-c88caddb1941" dir="ltr"><td class="" style="width:155px">量子密钥</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43bca81d-39fe-800f-9470-f17ee450ccac" dir="ltr"><td class="" style="width:155px">绿色枪皮</td><td class="" style="width:120.6624984741211px">枪皮</td><td class="" style="width:84px">11</td><td class="" style="width:120.6624984741211px">2</td><td class="" style="width:117.66250610351562px">9</td></tr><tr id="43bca81d-39fe-8061-87b4-f7e43357c19d" dir="ltr"><td class="" style="width:155px">蓝色枪皮</td><td class="" style="width:120.6624984741211px">枪皮</td><td class="" style="width:84px">6</td><td class="" style="width:120.6624984741211px">1</td><td class="" style="width:117.66250610351562px">5</td></tr><tr id="43bca81d-39fe-803b-aec6-f0bf80a7f629" dir="ltr"><td class="" style="width:155px">紫色枪皮</td><td class="" style="width:120.6624984741211px">枪皮</td><td class="" style="width:84px">6</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">6</td></tr><tr id="43bca81d-39fe-80fc-b373-f5fe78ca39c4" dir="ltr"><td class="" style="width:155px">金色枪皮</td><td class="" style="width:120.6624984741211px">枪皮</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43cca81d-39fe-802a-87b3-cb08cc53ccdd" dir="ltr"><td class="" style="width:155px">新干员</td><td class="" style="width:120.6624984741211px">角色</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">1</td><td class="" style="width:117.66250610351562px">0</td></tr><tr id="43cca81d-39fe-8067-9126-cffcc11d41d9" dir="ltr"><td class="" style="width:155px">金色干员皮肤</td><td class="" style="width:120.6624984741211px">角色皮</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43cca81d-39fe-80d7-9233-dd5f6aaac10f" dir="ltr"><td class="" style="width:155px">三角券</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">520</td><td class="" style="width:120.6624984741211px">160</td><td class="" style="width:117.66250610351562px">360</td></tr><tr id="43cca81d-39fe-80dc-991b-c9bb59e01d4f" dir="ltr"><td class="" style="width:155px">赛季安全箱（2x3）</td><td class="" style="width:120.6624984741211px">装备权限</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43cca81d-39fe-801c-a746-e1a5c846ff6d" dir="ltr"><td class="" style="width:155px">赛季安全箱天卡（2x2）</td><td class="" style="width:120.6624984741211px">装备权限</td><td class="" style="width:84px">2</td><td class="" style="width:120.6624984741211px">2</td><td class="" style="width:117.66250610351562px">0</td></tr><tr id="43cca81d-39fe-8094-aac7-d62ece9fe2de" dir="ltr"><td class="" style="width:155px">赛季安全箱（2x2）</td><td class="" style="width:120.6624984741211px">装备权限</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">1</td><td class="" style="width:117.66250610351562px">0</td></tr></tbody></table></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="👉" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43cca81d-39fe-8097-b21f-e46e66976ae1" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="👉"></span></div><div style="width:100%"><p id="43cca81d-39fe-80a3-a35a-f99e2353eafb" class="" dir="auto">由上表可见BP中免费轨所能获得的奖励极其有限。</p><p id="43cca81d-39fe-80e0-b50f-ebc0b0e1e804" class="" dir="auto">虽然无法获得游戏具体购买BP的玩家占比数据，但笔者推测：<br>免费轨与付费轨奖励方差大 + 奖励的强实用性和刚需性 ≈ 更高的BP付费渗透率</p></div></aside><p id="43cca81d-39fe-805a-8010-e5e7569d80df" class="" dir="auto"><strong>分布架构如下：</strong></p><figure id="43cca81d-39fe-8025-92e3-f797499666c6" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看三角洲搜打撤BP奖励分布路线简化版" aria-haspopup="dialog"><img loading="lazy" style="width:8500px" src="4f1a7bdd084794cc.png" width="8500" height="2032" alt="三角洲搜打撤BP奖励分布路线简化版"></button><figcaption>三角洲搜打撤BP奖励分布路线简化版</figcaption></figure><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="👉" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43cca81d-39fe-800e-aa66-db0c21147a64" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="👉"></span></div><div style="width:100%"><p id="43cca81d-39fe-80fc-b666-f64f72a88a1b" class="" dir="auto">由上图可见，三角洲搜打撤BP奖励分布有以下特点：</p><ul id="43cca81d-39fe-8049-af43-f32baa2c67cd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">付费轨首周经验上限时可获取大部分高价值奖励，且首周时就可以解锁新干员</li></ul><ul id="43cca81d-39fe-80d8-8e5e-f8af21929962" class="bulleted-list" dir="auto"><li style="list-style-type:disc">免费轨的高价值奖励相对付费轨滞后一周，集中分布在第2-3周和大后期</li></ul><ul id="43cca81d-39fe-802c-8780-fbacf628aaf8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">免费 / 付费轨的中期奖励反馈都相对较少，奖励反馈均集中在前期和大后期</li></ul></div></aside><p id="439ca81d-39fe-8049-9052-f52902c5f69c" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8047-a95e-dae9dca62298" class="" dir="auto"><strong>升级规则</strong></blockquote><p id="43bca81d-39fe-8074-a0c6-c996b6ebd677" class="" dir="auto">根据游戏对局表现，获取战令经验。</p><p id="43cca81d-39fe-8072-9f8b-ee1998fe72a4" class="" dir="auto">每周获取经验上限为150000。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43cca81d-39fe-80a6-916b-e09a4965d9af" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="43cca81d-39fe-80e5-95c6-f3dca96e88e2" class="" dir="auto">设计思考：</p><p id="43cca81d-39fe-80f2-9059-f1bab20f5bea" class="" dir="auto">为什么三角洲战令经验获取主要通过局内表现获取而非任务获取？</p><ul id="43cca81d-39fe-80b4-a3ad-c17b7cf408ee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">游戏性质和玩法框架决定<ul id="43cca81d-39fe-80f1-8f60-f3d0acda1a0c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">无论是搜打撤还是大战场模式，它的玩法性质都更偏沙盒化，玩家行为多样，有猛攻的，也有速撤跑刀的，他们都算是在积极进行游玩，所以不宜通过指定任务内容的方式来判定活跃</li></ul><ul id="43cca81d-39fe-8041-9259-f663b9eb476e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">若战令经验投放在任务系统中，会很大程度上影响玩家的正常游玩</li></ul></li></ul><ul id="43cca81d-39fe-806a-bfea-f5ae86f0e541" class="bulleted-list" dir="auto"><li style="list-style-type:disc">一种减负手段<ul id="43cca81d-39fe-8086-bc7d-f4468a8d4484" class="bulleted-list" dir="auto"><li style="list-style-type:circle">只通过局内行为判断玩家获取经验数量，虽然机制不够透明，但能确保玩家只要正常玩游戏即可，不用为了升级而做过多考虑和决策，也不用为了做任务而影响正常对局体验，某种程度上也是一种减负手段</li></ul></li></ul><p id="43cca81d-39fe-80ff-ab2e-ee75c1c212b3" class="" dir="auto">
+</p><p id="43cca81d-39fe-80be-937c-cea9037c2a4b" class="" dir="auto">为什么设置每周经验获取上限？</p><p id="43cca81d-39fe-8089-bfcb-facd37d275c5" class="" dir="auto">前面也有简要提及过，主要为了：</p><ul id="43cca81d-39fe-8051-932e-f1af48a1f4fe" class="bulleted-list" dir="auto"><li style="list-style-type:disc">遏制挂机脚本和代刷黑产</li></ul><ul id="43cca81d-39fe-80c6-a3f2-caf7257e0daf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">WAU平滑过渡，内容分周释放，避免内容被玩家快速消耗后流失</li></ul><ul id="43cca81d-39fe-803b-bb14-f19c3bd1efab" class="bulleted-list" dir="auto"><li style="list-style-type:disc">功能型奖励大量投放，涉及局外经济养成的玩法系统，需要一定程度地限制高低活跃用户间的资源积累和养成差距</li></ul></div></aside><p id="439ca81d-39fe-8070-a877-e0cdd66d8ac5" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8086-962a-c78bc49dfba1" class="" dir="auto"><strong>追赶机制</strong></blockquote><p id="43bca81d-39fe-803f-9d41-f1770ad57076" class="" dir="auto">赛季末最后10天开放【经验加速获得】活动：取消每周获取经验上限，对局获得的战令经验+150%</p><p id="439ca81d-39fe-805d-a905-c5e1f44b74ab" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-8025-942c-d20fb8f70625" class="" dir="auto">数值计算</h3><blockquote id="439ca81d-39fe-807e-980f-d033da0f4e2a" class="" dir="auto"><strong>定价基准</strong></blockquote><p id="43aca81d-39fe-80d8-b81d-fdd0579b7195" class="" dir="auto">BP的定价基准：</p><figure id="43eca81d-39fe-8035-bfad-cac46600b79b" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看BP定价基准决策图" aria-haspopup="dialog"><img loading="lazy" style="width:624px" src="d06c422ba1e9af3e.png" width="1141" height="412" alt="BP定价基准决策图"></button></figure><ul id="43aca81d-39fe-80b5-820c-fd9b3e1b67f9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">心理线基准<ul id="43aca81d-39fe-80b1-b28c-e5e26f9460ff" class="bulleted-list" dir="auto"><li style="list-style-type:circle">业内对BP普遍定价在50-70元之间，久而久之已经成为厂商和玩家的共识，定在这个价格最适合付费转化破冰</li></ul></li></ul><ul id="43aca81d-39fe-8096-befa-ecbe26f2ac13" class="bulleted-list" dir="auto"><li style="list-style-type:disc">局内价值基准<ul id="43aca81d-39fe-80c5-b36a-d7d091c8464d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">战令奖励价值要与商城直购价格形成一定价差<ul id="43aca81d-39fe-80e2-94a6-c0597b0c1e63" class="bulleted-list" dir="auto"><li style="list-style-type:square">战令吸引力构成基础是：以活跃换低价，要让玩家觉得买得值，愿意花费时间成本，就要使战令包含的奖励总价值明显高于在商城直购的价值，至于倍率以及玩家每在游戏中游玩n分钟等价多少钱由制作组自行决定</li></ul></li></ul><ul id="43aca81d-39fe-8020-a33a-ed451f570679" class="bulleted-list" dir="auto"><li style="list-style-type:circle">奖励刚需度<ul id="43aca81d-39fe-8080-8e80-fefd61f45b8b" class="bulleted-list" dir="auto"><li style="list-style-type:square">战令包含的奖励内容是否为玩家刚需，还是只是外观补充，对定价高低也有影响</li></ul></li></ul></li></ul><p id="439ca81d-39fe-8054-bc07-ea24d2247c53" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-803c-addf-d8c644345a2e" class="" dir="auto"><strong>活跃预期&amp;三类活跃玩家</strong></blockquote><p id="439ca81d-39fe-80ea-bfee-cb787050404b" class="" dir="auto">虽然游戏内没有标注，但通过<a href="https://gamingtrend.com/interviews/ricky-liao-game-design-director-for-delta-force-explains-the-new-operator-easter-eggs-battle-passes-and-more/">开发者访谈</a>可以得知制作组对玩家的活跃预期：</p><ul id="43cca81d-39fe-8014-a021-d7f48caa4c68" class="bulleted-list" dir="auto"><li style="list-style-type:disc">每周玩4-6小时即可达到150000的每周上限</li></ul><ul id="43cca81d-39fe-8053-9993-f88795f017b0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计理念：避免玩家为了提升战令等级而玩游戏，这样容易失去游戏乐趣</li></ul><p id="43cca81d-39fe-80b9-b18a-caa457f28302" class="" dir="auto">接下来会根据三类活跃玩家预设进行活跃预期分析。</p><ul id="43cca81d-39fe-804a-97ff-d49c287b0951" class="bulleted-list" dir="auto"><li style="list-style-type:disc">三类活跃玩家预设<ul id="43cca81d-39fe-807f-9ab0-cdc820ac8641" class="bulleted-list" dir="auto"><li style="list-style-type:circle">轻度活跃玩家（周末 / 休闲党）：每周活跃4h，集中在周末2天，每次上线游玩2h</li></ul><ul id="43cca81d-39fe-8006-b58d-fdbe9204572f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">中度活跃玩家（主力）：每周活跃8h，一周内4天会上线，每次上线游玩2h</li></ul><ul id="43cca81d-39fe-8020-b23e-e6c179c508b7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">重度活跃玩家（全勤党）：每周活跃21h，一周内7天均会上线，每次上线游玩3h</li></ul></li></ul><ul id="439ca81d-39fe-8072-9ae0-cf7f769e076c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">测算基准和经验获取口径<ul id="43cca81d-39fe-80f7-a4e4-d948e8b272c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">战令80级需要800000 XP，赛季设定为10周的长赛季</li></ul><ul id="43cca81d-39fe-802c-859b-eafb84aa4310" class="bulleted-list" dir="auto"><li style="list-style-type:circle">假设每周需要游玩5h才能达到经验上限（取访谈中位数），则玩家的平均经验获取速度为30000 XP/h</li></ul></li></ul><div class="table-scroll"><table id="43cca81d-39fe-8095-82b6-ea6cafdb49cb" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43cca81d-39fe-80c5-9c4a-da852ac8d38a" dir="ltr"><th class="block-color-red_background simple-table-header" style="width:140.66250610351562px"><strong>测算项目</strong></th><th class="block-color-red_background simple-table-header" style="width:185.66250610351562px"><strong>轻度玩家</strong></th><th class="block-color-red_background simple-table-header" style="width:186.66250610351562px"><strong>中度玩家</strong></th><th class="block-color-red_background simple-table-header" style="width:181px"><strong>重度玩家</strong></th></tr></thead><tbody><tr id="43cca81d-39fe-801f-99c6-e3401367f792" dir="ltr"><td class="" style="width:140.66250610351562px">每周上线天数</td><td class="" style="width:185.66250610351562px">2天</td><td class="" style="width:186.66250610351562px">4天</td><td class="" style="width:181px">7天</td></tr><tr id="43cca81d-39fe-8078-bbd3-ca6b9b8ef354" dir="ltr"><td class="" style="width:140.66250610351562px">每周活跃时长</td><td class="" style="width:185.66250610351562px">4h</td><td class="" style="width:186.66250610351562px">8h</td><td class="" style="width:181px">21h</td></tr><tr id="43cca81d-39fe-8080-b136-d1a394167f76" dir="ltr"><td class="" style="width:140.66250610351562px">每周总经验</td><td class="" style="width:185.66250610351562px">4*30000=120000</td><td class="" style="width:186.66250610351562px">150000上限</td><td class="" style="width:181px">150000上限</td></tr><tr id="43cca81d-39fe-8002-82d4-fb0556ba94bf" dir="ltr"><td class="" style="width:140.66250610351562px">每周提升等级</td><td class="" style="width:185.66250610351562px">12级</td><td class="" style="width:186.66250610351562px">15级</td><td class="" style="width:181px">15级</td></tr><tr id="43cca81d-39fe-80ce-92ed-cd3c065e82c1" dir="ltr"><td class="" style="width:140.66250610351562px">对局经验在总经验中占比</td><td class="" style="width:185.66250610351562px">100%</td><td class="" style="width:186.66250610351562px">100%</td><td class="" style="width:181px">100%</td></tr><tr id="43cca81d-39fe-8007-b22f-f36de50b79fe" dir="ltr"><td class="" style="width:140.66250610351562px">完成80级战令所需周数</td><td class="" style="width:185.66250610351562px">6.67周➡️7周</td><td class="" style="width:186.66250610351562px">5.33周➡️6周</td><td class="" style="width:181px">5.33周➡️6周</td></tr></tbody></table></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📎" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43cca81d-39fe-8057-974b-f34e04ed9688" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📎"></span></div><div style="width:100%"><p id="43cca81d-39fe-80f2-9feb-c9a25cc3d545" class="" dir="auto">测算总结与评估</p><p id="43cca81d-39fe-806e-8b1b-cd0dd67dc826" class="" dir="auto">由上表的三类玩家活跃测算可以得出：</p><ul id="43cca81d-39fe-80cd-8ca9-dc77a6e29385" class="bulleted-list" dir="auto"><li style="list-style-type:disc">三类玩家战令升级只依赖对局经验，周末爽打等活动或其他任务不产出任何战令经验，玩家可以专注对局</li></ul><ul id="43cca81d-39fe-809c-bede-da1638314649" class="bulleted-list" dir="auto"><li style="list-style-type:disc">在此套假设体系中，轻度、中度和重度三类活跃玩家都能在触发赛季末追赶机制前完成战令，容错率高，且由于有经验获取上限的存在，轻度玩家和重度玩家间虽然活跃时长差距很大，但战令的进度差距很小</li></ul><ul id="43cca81d-39fe-80f2-a4e1-d022c8a6dfea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">总结<ul id="43cca81d-39fe-80cd-a461-ec1ca5ae8412" class="bulleted-list" dir="auto"><li style="list-style-type:circle">在现存战令设计体系中，总体而言，对玩家的活跃要求不高，三类活跃玩家都可以提前完成战令主线升级</li></ul><ul id="43cca81d-39fe-80e8-84e6-ed2ab002efe0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">轻度与重度玩家间战令进度差距小，均不会过早完成战令升级，赛季前中后期的WAU较为稳定</li></ul></li></ul></div></aside><p id="437ca81d-39fe-800b-a46e-fa08bd8f3d1f" class="" dir="auto">
+</p><h2 id="437ca81d-39fe-80c6-9dc3-f7e96c8e4aa6" class="" dir="auto">守望先锋</h2><h3 id="439ca81d-39fe-8063-a8f8-c3f38885aa7c" class="" dir="auto">目的和预期</h3><blockquote id="439ca81d-39fe-8091-9917-e8f698568e0a" class="" dir="auto"><strong>发展史与关键节点</strong></blockquote><p id="439ca81d-39fe-80aa-8343-e13dc8bc561c" class="" dir="auto">守望先锋于2016年发售，于2022年改免费版，截止至2026.12，历经26个赛季，经历了玩法上的更新和买断制到服务型游戏的转型，其商业模式也一直在发生剧烈变化，作为生命周期来到第十年的游戏，分析其BP发展史显得尤为必要。</p><figure id="43aca81d-39fe-8083-904c-deb4741c2459" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看守望先锋战令演变时间轴" aria-haspopup="dialog"><img loading="lazy" style="width:6820px" src="cd51c5e6358f4284.png" width="6820" height="2616" alt="守望先锋战令演变时间轴"></button></figure><p id="439ca81d-39fe-8007-9593-c77c48c199f7" class="" dir="auto">（标记✨意味着BP在该赛季中变动较大，或影响较深远）</p><details id="439ca81d-39fe-80ab-953a-c0f35a1294af" open="" class="toggle" dir="auto"><summary>2022.10-第1赛季✨</summary><div class="indented"><ul id="439ca81d-39fe-8028-8649-c5ba2d2d4340" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-8070-adb1-da56b92f1914" class="bulleted-list" dir="auto"><li style="list-style-type:circle">游戏从买断制转免费</li></ul><ul id="439ca81d-39fe-80f9-add3-d357734161a6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">BP首次加入游戏商业化系统</li></ul><ul id="439ca81d-39fe-80a4-8c19-fc26abf2f173" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确立满级80，付费轨终极奖励为神话皮肤，各阶段形态在80级一次性全部发放，其他奖励中也包含不同英雄的多个金皮和紫皮，＞80级奖励为威望称号的线性结构</li></ul><ul id="439ca81d-39fe-80ea-88ce-ec2b3b7e9f24" class="bulleted-list" dir="auto"><li style="list-style-type:circle">确立奖励内容包含新英雄解锁，不含货币返利</li></ul><ul id="439ca81d-39fe-80c1-ad63-f8a19f3b204e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">周常任务每周清零，过之则无</li></ul></li></ul><ul id="439ca81d-39fe-806d-80d2-dae8347bdc3a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-808b-ba34-ea7bd0c65f83" class="bulleted-list" dir="auto"><li style="list-style-type:circle">从买断制到免费制转型，引入BP，提升付费转化率，扩充ARPU，稳定日活，维系运营</li></ul></li></ul></div></details><details id="439ca81d-39fe-8096-8166-c9ec43753cf1" open="" class="toggle" dir="auto"><summary>2022.12-第2赛季</summary><div class="indented"><ul id="439ca81d-39fe-80e8-acd8-fb24556bac73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-8004-8229-c85296692583" class="bulleted-list" dir="auto"><li style="list-style-type:circle">BP中，新英雄解锁从55级降至45级</li></ul><ul id="439ca81d-39fe-8022-89e6-e35399002059" class="bulleted-list" dir="auto"><li style="list-style-type:circle">下调部分周常难度</li></ul></li></ul><ul id="439ca81d-39fe-80b9-864c-ee187a0c3d38" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-8091-abc5-c878a0154208" class="bulleted-list" dir="auto"><li style="list-style-type:circle">降低玩家获取新英雄的肝度</li></ul><ul id="439ca81d-39fe-805e-83b4-f2806db53082" class="bulleted-list" dir="auto"><li style="list-style-type:circle">降低战令升级的难度</li></ul></li></ul></div></details><details id="439ca81d-39fe-808f-9f9d-e504971a23f1" open="" class="toggle" dir="auto"><summary>2023.2-第3赛季</summary><div class="indented"><ul id="439ca81d-39fe-80e9-a38d-fb56158a3238" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-80f6-a946-da16765c9399" class="bulleted-list" dir="auto"><li style="list-style-type:circle">奖励首次加入守望银币，免费轨1500+付费轨500，银币可用于兑换基础皮肤</li></ul></li></ul><ul id="439ca81d-39fe-80c6-9d87-f3d0c609e3fc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-8093-bb4f-d825ab880d2d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">提升免费和轻度用户的正反馈，稳住基础活跃</li></ul></li></ul></div></details><details id="439ca81d-39fe-80e2-ae04-f3feb3056067" open="" class="toggle" dir="auto"><summary>2023.6-第5赛季</summary><div class="indented"><ul id="439ca81d-39fe-8081-a801-c68d8f944d6a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-8035-bdd2-daffda519b01" class="bulleted-list" dir="auto"><li style="list-style-type:circle">神话皮肤由80级一次性发放变为拆分发放，多阶段形态放在不同等级解锁（45 / 65 / 80级）</li></ul><ul id="439ca81d-39fe-80c1-a6d6-fc9314ade215" class="bulleted-list" dir="auto"><li style="list-style-type:circle">周常任务首次允许保留上周进度，但仅为进度保留，而非经验保留，该周内完成任务也仅获得单周经验</li></ul></li></ul><ul id="439ca81d-39fe-80b9-a24e-d00d81be1baa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-800b-b945-e235e14f1332" class="bulleted-list" dir="auto"><li style="list-style-type:circle">加强战令中期反馈</li></ul><ul id="439ca81d-39fe-8029-a11e-c6755f6664d8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">周常进一步减负</li></ul></li></ul></div></details><details id="439ca81d-39fe-80e4-9c9d-eb8fdb43ef5c" open="" class="toggle" dir="auto"><summary>2023.8-第6赛季</summary><div class="indented"><ul id="439ca81d-39fe-8083-a032-e74b7691c3db" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-80ac-9a85-ffcece4387b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">首次加入战令终极礼包，只允许现金直购，奖励含20级经验+2000金币+2款限定皮肤</li></ul></li></ul><ul id="439ca81d-39fe-8048-a799-ca7a54f78328" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-8002-8983-f2c5c717f487" class="bulleted-list" dir="auto"><li style="list-style-type:circle">进一步做付费用户分层，拉高ARPPU</li></ul><ul id="439ca81d-39fe-80ea-a132-c362a8efa4c3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">现金预充值机制：只允许现金直购，限制玩家通过攒币形式运作金币在商城系统中的无限循环流通，减少白嫖机会，又以2000金币诱导玩家进入商城付费，进入新一轮的消费循环</li></ul></li></ul></div></details><details id="439ca81d-39fe-8054-91dc-c0c6247014f3" open="" class="toggle" dir="auto"><summary>2024.4-第10赛季✨</summary><div class="indented"><ul id="439ca81d-39fe-80dd-8ed8-d5ef4416257b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-80d1-aee4-d3d2136013b0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">取消战令解锁新英雄</li></ul><ul id="439ca81d-39fe-804b-9dcd-f84b88e9ee2e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">免费轨加入600守望金币，相当于点券</li></ul><ul id="439ca81d-39fe-8087-9edc-f305a5971817" class="bulleted-list" dir="auto"><li style="list-style-type:circle">付费轨加入80神话棱晶，取代原来的神话皮肤直接发放，推出神话商城，棱晶可用于神话皮肤的兑换</li></ul></li></ul><ul id="439ca81d-39fe-80ec-907d-e80b955da2da" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-80c2-bff1-d282c54c22d4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">拉平轻重度玩家英雄解锁进度，保证竞技公平性</li></ul><ul id="439ca81d-39fe-80d9-bb8d-ddebfab7b223" class="bulleted-list" dir="auto"><li style="list-style-type:circle">货币返利激发肝战令动力，强力稳固日活，并诱导玩家进入付费循环，600的金额只需再充值一点就能购买一期新战令，实现0氪破冰的同时，也希望玩家能形成“每期必买”的习惯性付费</li></ul><ul id="439ca81d-39fe-8012-9b52-e3888f2d036a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">在往期神话皮肤积累增多的背景下推出神话货币，为玩家提供自主选择权，也为新玩家 / 回归玩家提供往期神话皮肤获取机会，降低错失焦虑</li></ul><ul id="439ca81d-39fe-804f-927e-c6cc850c77fc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">神话棱晶可以直购，但直购与战令获取价差极高，搭配神话商城进一步扩充游戏内商业化系统丰富度和付费坑深度，同时以极高价差进一步提升战令吸引力，稳固日活</li></ul></li></ul></div></details><details id="439ca81d-39fe-8066-a1ec-da6900a0d0fa" open="" class="toggle" dir="auto"><summary>2024.6-第11赛季✨</summary><div class="indented"><ul id="439ca81d-39fe-80fa-a2b7-ccbb70c800e2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-80e1-b8c2-eb307f1cbc63" class="bulleted-list" dir="auto"><li style="list-style-type:circle">实装周常任务滚动释放，进度跨周存储的刷新机制，既保留进度，又保留过往周任务的经验</li></ul></li></ul><ul id="439ca81d-39fe-808b-a7eb-d3b8d9e2f956" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-8089-918c-d04c42be239b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">进一步为玩家减负，降低玩家的错失焦虑</li></ul></li></ul></div></details><details id="439ca81d-39fe-803c-808c-d3e80351efee" open="" class="toggle" dir="auto"><summary>2026.8-年度限定S4（从2026.2开始，进入年度剧情篇章时代，每年推出6个年度主题赛季，编号重新计算）✨</summary><div class="indented"><ul id="439ca81d-39fe-801a-809a-c90b4dc2e1ac" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-8095-ba85-fb84c303ea9a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">引入战令升级支线，玩家可以自由选择升级路线，优先获取想要的英雄皮肤</li></ul><ul id="439ca81d-39fe-80ba-a09e-e942a16efbd0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">引入“破解机制”，玩家可以消耗破解机会，更换战令皮肤奖励（金皮换金皮），从往期战令或商城皮肤组成的池子中自选，池子内皮肤会定期轮换</li></ul><ul id="439ca81d-39fe-8033-839f-f28b6b3a4745" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大多数神话棱晶与金币返利的获取更加置后，集中分布在73级以后</li></ul></li></ul><ul id="439ca81d-39fe-802d-bec4-f8f52e9a6e15" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-8052-90cc-e36de5c3e035" class="bulleted-list" dir="auto"><li style="list-style-type:circle">以往的线性奖励框架在多英雄多皮肤的背景下逐渐不适用，玩家自己有英雄 / 皮肤的偏好，将选择权交予玩家，保证玩家能优先拿到想要的皮肤，避免审美错配造成的付费流失——玩家喜欢的皮肤被放在了战令奖励的大后期，可能导致玩家直接放弃该期战令</li></ul><ul id="439ca81d-39fe-802e-b7f9-cfbb60858966" class="bulleted-list" dir="auto"><li style="list-style-type:circle">破解机制：给予玩家通过肝的形式低成本获得往期皮肤或商城皮肤的机会，若玩家不喜欢当期新皮肤，还可以有更多选择权，避免纯外观奖励体系下审美赌注的风险</li></ul></li></ul></div></details><details id="439ca81d-39fe-8013-83c3-fa4f9f44451d" open="" class="toggle" dir="auto"><summary>2026.10-年度限定S5</summary><div class="indented"><ul id="439ca81d-39fe-800f-9d0d-e83e7d2f032e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关键变动<ul id="439ca81d-39fe-80c3-9e7d-f82636ef35ad" class="bulleted-list" dir="auto"><li style="list-style-type:circle">实装旧战令返场，玩家可购买往期战令，购买后可与当期战令双轨推进，但旧战令中不包含往期神话棱晶、金币和神话皮</li></ul></li></ul><ul id="439ca81d-39fe-8025-b6a7-ca95b674b76c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目的<ul id="439ca81d-39fe-805a-8ebf-e0e6d80deb86" class="bulleted-list" dir="auto"><li style="list-style-type:circle">给予新玩家或回归玩家获取往期个性化内容的渠道</li></ul><ul id="43aca81d-39fe-805f-9aad-e54abf98708c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">充分再利用往期战令资源，收割付费</li></ul><ul id="439ca81d-39fe-8098-b0a9-e440dc4f3b5b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">与当前赛季战令双轨推进，减负，激发肝战令的动力</li></ul><ul id="439ca81d-39fe-80ba-9c9e-d65869c601bc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不含重要货币返利，避免通胀，避免玩家通过低成本的方式积攒重要货币，致使商城内容被玩家过快消耗和直充收入降低</li></ul></li></ul></div></details><p id="439ca81d-39fe-80df-a114-c331dcd9b85a" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-804a-886c-f82e3a03e742" class="" dir="auto"><strong>战略方向变化</strong></blockquote><p id="43aca81d-39fe-803d-8b6d-d0aa4c4c0d33" class="" dir="auto">通过上述的发展史，我们可以看到守望先锋制作组对于BP这一设计的战略方向转变，主要有以下几点：</p><ol type="1" id="43aca81d-39fe-80e4-b748-d705fba62f78" class="numbered-list" start="1" dir="auto"><li>从内卷➡️减负<ol type="a" id="43aca81d-39fe-8068-b4a2-e638f9563ec1" class="numbered-list" start="1" dir="auto"><li>早期战令周常任务不保留进度，且任务难度高，用强烈的错失焦虑促使玩家上线，玩家负担重，引起社区强烈不满</li></ol><ol type="a" id="43aca81d-39fe-808d-8dfe-c69437138a46" class="numbered-list" start="2" dir="auto"><li>后期实装周常任务滚动退出，跨周存储的追赶机制，一定程度上降低玩家每周负担</li></ol></li></ol><ol type="1" id="43aca81d-39fe-80e4-b9b0-d30e3ed5306a" class="numbered-list" start="2" dir="auto"><li>虽然减负，但不意味放弃日活，只是将策略从制造高难任务➡️以返利后置的方式来稳定日活<ol type="a" id="43aca81d-39fe-8000-b31b-d90ff9bbb1ef" class="numbered-list" start="1" dir="auto"><li>早期战令货币返利均匀分布在战令前中后期</li></ol><ol type="a" id="43aca81d-39fe-801a-a273-cc21fc0f7b59" class="numbered-list" start="2" dir="auto"><li>后期将大多数货币返利集中调整至70级往后，确保玩家需要付出更多的活跃才能完整获取最有价值的奖励</li></ol></li></ol><ol type="1" id="43aca81d-39fe-8016-b75c-f33e267dcac1" class="numbered-list" start="3" dir="auto"><li>奖励上，从功能+外观驱动➡️外观+货币返利驱动（由于货币也是用于兑换外观，基本上与纯外观驱动等同）<ol type="a" id="43aca81d-39fe-80ad-a759-efdd4ffa63d9" class="numbered-list" start="1" dir="auto"><li>早期战令奖励包含新英雄解锁</li></ol><ol type="a" id="43aca81d-39fe-802b-ac2a-ed3b849d2875" class="numbered-list" start="2" dir="auto"><li>后期新英雄解锁不再放在战令中，而是上线后所有玩家统一直接获得，确保竞技公平性</li></ol></li></ol><ol type="1" id="43aca81d-39fe-80dd-b189-dfa3838edbc7" class="numbered-list" start="4" dir="auto"><li>从奖励反馈分布不均➡️有目的性地分阶排布<ol type="a" id="43aca81d-39fe-8013-91a6-f653e0049120" class="numbered-list" start="1" dir="auto"><li>早期战令奖励分配套模板严重，前中期有效正反馈缺失</li></ol><ol type="a" id="43aca81d-39fe-80d0-be90-c6235e90a506" class="numbered-list" start="2" dir="auto"><li>后期战令奖励分配位置结合商品价值、期望活跃分阶排布，前期（1-5级）有金皮和银币激活动力，中期（6-72级）有紫皮、金皮和少部分金币 / 棱晶承载反馈，大后期（73-80）有大量金币 / 棱晶作为活跃兜底</li></ol></li></ol><ol type="1" id="43aca81d-39fe-8098-be0a-e15ca8be6636" class="numbered-list" start="5" dir="auto"><li>从外观指定发放➡️选择权下放，玩家自选<ol type="a" id="43aca81d-39fe-808e-9df1-c3b11af10d18" class="numbered-list" start="1" dir="auto"><li>早期战令奖励发放线性排布，玩家无法选择皮肤获取先后顺序，依赖策划配置</li></ol><ol type="a" id="43aca81d-39fe-806c-bd2d-d5749695862d" class="numbered-list" start="2" dir="auto"><li>后期战令奖励依据玩家选择的支线发放，玩家可以自行设置皮肤获取优先级</li></ol><ol type="a" id="43aca81d-39fe-80d9-a1e6-d57df1a21882" class="numbered-list" start="3" dir="auto"><li>在战令数量逐渐增多的背景下，实装旧战令返场</li></ol></li></ol><ol type="1" id="43aca81d-39fe-804d-a0fa-eb172ae85201" class="numbered-list" start="6" dir="auto"><li>从克制的商业模式➡️逐步切分、细化付费用户垂直分层<ol type="a" id="43aca81d-39fe-8087-a0cf-cf592a8b0fc5" class="numbered-list" start="1" dir="auto"><li>早期战令处于付费制向免费游戏转型探索期，商业化模式较为克制，战令只分两档，试探现有用户的付费意愿</li></ol><ol type="a" id="43aca81d-39fe-803c-9bcf-efcf55b0a22d" class="numbered-list" start="2" dir="auto"><li>后期战令推出第三档终极礼包，服务于中R和追求全收集的大R用户</li></ol><ol type="a" id="43aca81d-39fe-80b8-bc06-c51897b347c7" class="numbered-list" start="3" dir="auto"><li>神话皮肤不再直接在战令中发放，推出神话棱晶和神话商城，通过调整棱晶定价从而调高神话皮肤定价，丰富神话皮肤多阶变化，逐步确立以神话皮肤作为终极皮肤追求的商品结构，将付费坑挖更大、更深</li></ol></li></ol><p id="439ca81d-39fe-8086-b2dc-c576136807b7" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80c5-b2a2-fcb2fc45cf10" class="" dir="auto"><strong>现存BP设计目的和预期总结</strong></blockquote><p id="43aca81d-39fe-80af-af10-d9238fe0878b" class="" dir="auto">游戏经过一系列变动促成现存实行的BP结构，从观察过往变动目的、战略方向的变化即可总结出现存BP的设计目的和预期：</p><ul id="43aca81d-39fe-8069-8f31-c3793ea14a47" class="bulleted-list" dir="auto"><li style="list-style-type:disc">BP基础设计目的：稳活跃、创收入<ul id="43aca81d-39fe-8058-93d0-c03b19b9fa67" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大方向减负，但依赖货币返利和外观奖励驱动为日活兜底</li></ul><ul id="43aca81d-39fe-80a3-be7a-dc1e960f7388" class="bulleted-list" dir="auto"><li style="list-style-type:circle">货币返利诱导玩家进入二次消费循环</li></ul><ul id="43aca81d-39fe-80cb-b1d1-e0c4cff7f781" class="bulleted-list" dir="auto"><li style="list-style-type:circle">增加不同档位的价格设置深挖付费用户需求，细化垂直分层</li></ul><ul id="43aca81d-39fe-807a-bb3c-e2db544e0c3f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">去除功能型奖励，奠定纯外观奖励框架，依靠设置支线，将奖励选择权下放给玩家，避免因审美错配导致付费和活跃流失</li></ul></li></ul><ul id="43aca81d-39fe-8084-bf2c-edad7a547fbc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">其他设计目的：引导玩家行为<ul id="43aca81d-39fe-80c2-b414-c22c45038484" class="bulleted-list" dir="auto"><li style="list-style-type:circle">将战令经验投放至各个任务系统，引导玩家按制作组预期游玩</li></ul></li></ul><p id="439ca81d-39fe-80db-9c5a-f25df870e562" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-803c-8fee-d887dba651bb" class="" dir="auto">商品定义</h3><blockquote id="439ca81d-39fe-80ec-b9b3-dd2e95ed71f1" class="" dir="auto"><strong>BP承载功能</strong></blockquote><ul id="439ca81d-39fe-80b0-b051-dfe28c5d1823" class="bulleted-list" dir="auto"><li style="list-style-type:disc">稳活跃，创收入：免费轨道保住大盘活跃，付费轨道提升ARPU，终极礼包细化付费层次</li></ul><ul id="439ca81d-39fe-8033-b6f8-e472c2aaa6e1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">货币返利诱导玩家进入消费循环，提升付费转化率</li></ul><ul id="439ca81d-39fe-8089-95b9-fc0d8c0e6c62" class="bulleted-list" dir="auto"><li style="list-style-type:disc">战令经验通过有序投放至日常 / 周常 / 挑战 / 活动任务、甚至是职能匹配中，引导玩家行为，鼓励玩家尝试新内容、新机制</li></ul><p id="439ca81d-39fe-80fc-8e76-e357b4753a2e" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8045-9148-c6057ef3095a" class="" dir="auto"><strong>BP内容物类型及其稀有度价值</strong></blockquote><p id="43aca81d-39fe-80eb-b2d6-f1126d24327f" class="" dir="auto">以2026第六赛季现存BP奖励作为参考。</p><div class="table-scroll"><table id="43aca81d-39fe-8013-a139-ff1f88cba518" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43aca81d-39fe-8038-98e7-edb6dd2ecd3c" dir="ltr"><th class="block-color-yellow_background simple-table-header" style="width:128px"><strong>名称</strong></th><th class="block-color-yellow_background simple-table-header" style="width:120.6624984741211px"><strong>奖励类型</strong></th><th class="block-color-yellow_background simple-table-header" style="width:84px"><strong>总数量</strong></th><th class="block-color-yellow_background simple-table-header" style="width:90.6624984741211px"><strong>稀有度</strong></th><th class="block-color-yellow_background simple-table-header" style="width:162.66250610351562px"><strong>价值参考</strong></th><th class="block-color-yellow_background simple-table-header" style="width:123px"><strong>功能备注</strong></th></tr></thead><tbody><tr id="43aca81d-39fe-80f8-a5ae-f4cb60bad476" dir="ltr"><td class="" style="width:128px">头像、喷漆、特写等</td><td class="" style="width:120.6624984741211px">社交资产</td><td class="" style="width:84px">若干</td><td class="" style="width:90.6624984741211px">1-3🌟</td><td class="" style="width:162.66250610351562px">50-700银币</td><td class="" style="width:123px">常规填充物</td></tr><tr id="43aca81d-39fe-802b-b126-cc16e562558f" dir="ltr"><td class="" style="width:128px">紫皮</td><td class="" style="width:120.6624984741211px">英雄皮肤</td><td class="" style="width:84px">3</td><td class="" style="width:90.6624984741211px">3🌟</td><td class="" style="width:162.66250610351562px">单价250-1000银币</td><td class="" style="width:123px">中级皮肤奖励</td></tr><tr id="43aca81d-39fe-8001-b67e-ea6fa5119518" dir="ltr"><td class="" style="width:128px">光子水晶</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">40000</td><td class="" style="width:90.6624984741211px">3🌟</td><td class="" style="width:162.66250610351562px">4000金币=240RMB<br>（1金币=10光子水晶）</td><td class="" style="width:123px">兑换货币</td></tr><tr id="43aca81d-39fe-80fb-b62d-e7e0c51ee364" dir="ltr"><td class="" style="width:128px">金皮</td><td class="" style="width:120.6624984741211px">皮肤</td><td class="" style="width:84px">5</td><td class="" style="width:90.6624984741211px">4🌟</td><td class="" style="width:162.66250610351562px">单价750-1500银币或1900金币</td><td class="" style="width:123px">高级皮肤奖励</td></tr><tr id="43aca81d-39fe-8032-bb22-e83b4d149c5b" dir="ltr"><td class="" style="width:128px">守望银币</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">2000</td><td class="" style="width:90.6624984741211px">4🌟</td><td class="" style="width:162.66250610351562px">无法与其他货币互通</td><td class="" style="width:123px">兑换货币</td></tr><tr id="43aca81d-39fe-80f6-b092-fd83b8ebc71a" dir="ltr"><td class="" style="width:128px">传奇补给箱</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">1</td><td class="" style="width:90.6624984741211px">4🌟</td><td class="" style="width:162.66250610351562px">最高可达1900金币</td><td class="" style="width:123px">高级道具奖励</td></tr><tr id="43aca81d-39fe-80f5-af05-c3f98ffaedd7" dir="ltr"><td class="" style="width:128px">守望金币</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">600</td><td class="" style="width:90.6624984741211px">5🌟</td><td class="" style="width:162.66250610351562px">36RMB<br>（0.06RMB=1金币）</td><td class="" style="width:123px">货币返利</td></tr><tr id="43aca81d-39fe-80d5-a7f1-c16ee005af1c" dir="ltr"><td class="" style="width:128px">神话棱晶</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">80</td><td class="" style="width:90.6624984741211px">5🌟</td><td class="" style="width:162.66250610351562px">480RMB<br>（6RMB=1棱晶）</td><td class="" style="width:123px">货币返利</td></tr><tr id="43aca81d-39fe-80c7-98ec-f3dcdc94e340" dir="ltr"><td class="" style="width:128px">赛季绝版称号</td><td class="" style="width:120.6624984741211px">社交个性化物品</td><td class="" style="width:84px">8</td><td class="" style="width:90.6624984741211px">5🌟</td><td class="" style="width:162.66250610351562px">/</td><td class="" style="width:123px">身份威望奖励</td></tr></tbody></table></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43aca81d-39fe-8034-8757-c0c42b904f7e" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="43aca81d-39fe-80de-ad3d-fecdd0ccaef6" class="" dir="auto">设计思考</p><ul id="43aca81d-39fe-807a-a1a8-faf9c62d2a57" class="bulleted-list" dir="auto"><li style="list-style-type:disc">价差带来活跃动力</li></ul><p id="43aca81d-39fe-80cb-9f31-d22e60e5b9f2" class="" dir="auto">由上表可以看到，光子水晶、神话棱晶等奖励与RMB直充有极高价差，这也成为玩家肝战令的主要动力之一。</p><p id="43aca81d-39fe-8091-9cb8-fd8f78336664" class="" dir="auto">
+</p><ul id="43aca81d-39fe-80e3-848f-c61da4cadb14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ow的补给箱、三角洲的<a href="#43bca81d-39fe-80e6-bf7f-f09d5d7f55b8" class="ref">特别补给包</a>抽奖底层逻辑</li></ul><p id="43aca81d-39fe-80a1-9c00-d0122227a1b9" class="" dir="auto">作为战令奖励道具，这是一种零新增美术成本的高价格方差吸引锚。此类抽奖道具不占用当期新物品产能，却用“博中金皮 / 大红”的机会制造吸引力和“赌博”爽感。将奖励放在战令后期，也能提升留存和战令完成度。</p><p id="43aca81d-39fe-8073-9a19-c8790a2f3f2e" class="" dir="auto">
+</p><ul id="43aca81d-39fe-8037-8ab1-cf0e337c8abb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">满级后的长尾追求：绝版称号——为重度玩家提供身份证明</li></ul><p id="43aca81d-39fe-8033-8af4-cb71f7b5c199" class="" dir="auto">赛季绝版称号奖励放置在&gt;80级的奖励区间中，获取需求极高的肝度，同时绝版赋予了珍稀度，适合作为玩家的荣誉身份证明，同时也不会占用产能。</p><p id="43aca81d-39fe-80aa-b7a2-f115f5ad8414" class="" dir="auto">同样不占用产能，相对于其他游戏中战令满级后设置的循环奖励内容——如三角洲的物资补给箱，荣誉身份奖励可能更能激励高活玩家，这也能够成为做延伸奖励的一个参考思路，但会涉及到不同制作组对于称号的价值判断，显然在延伸奖励中，成本限制会较大。</p></div></aside><p id="439ca81d-39fe-806a-8506-d0f14aeedbf3" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80a4-91b2-f118509a9e4e" class="" dir="auto"><strong>定价</strong></blockquote><p id="439ca81d-39fe-809b-af2c-f226c279c1ef" class="" dir="auto">基础版1000金币（=60RMB）：内含所有战令奖励 + 额外战令经验加成</p><p id="439ca81d-39fe-809e-8ea0-dd94e4a762b4" class="" dir="auto">高级版2200金币（=120RMB）：内含所有战令奖励 + 额外战令经验加成 +20级战令经验</p><p id="439ca81d-39fe-800f-abbb-c33c51b10da5" class="" dir="auto">终极版礼包240RMB，只接受现金直充：内含所有战令奖励 + 额外战令经验加成 +20级战令经验 + 2000额外金币 + 2个限定金皮</p><p id="439ca81d-39fe-8060-9e5b-fef850c73061" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-800b-89fb-c6aae1f732d5" class="" dir="auto">规则</h3><blockquote id="439ca81d-39fe-802a-ad3a-cd9548ce14e5" class="" dir="auto"><strong>赛季周期</strong></blockquote><p id="439ca81d-39fe-80ed-9ff1-ea88203ab5dd" class="" dir="auto">现存赛季周期固定为70天。</p><p id="439ca81d-39fe-80eb-a90a-df52cea6b170" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80c8-9af3-e052127474cc" class="" dir="auto"><strong>奖励投放架构</strong></blockquote><p id="43bca81d-39fe-80b9-b22e-e1bbf84ef6c6" class="" dir="auto">战令主体满级为80级（5+14+14+14+14+12+8），81-120级为延伸等级。</p><p id="43aca81d-39fe-807c-87da-f3ba8f1cf045" class="" dir="auto"><strong>数量架构如下：</strong></p><div class="table-scroll"><table id="43aca81d-39fe-807e-b870-c930cf25ecb8" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43aca81d-39fe-8002-9e06-d3528162f947" dir="ltr"><th class="block-color-yellow_background simple-table-header" style="width:155px"><strong>名称</strong></th><th class="block-color-yellow_background simple-table-header" style="width:120.6624984741211px"><strong>奖励类型</strong></th><th class="block-color-yellow_background simple-table-header" style="width:84px"><strong>总数量</strong></th><th class="block-color-yellow_background simple-table-header" style="width:120.6624984741211px"><strong>免费轨所占数量</strong></th><th class="block-color-yellow_background simple-table-header" style="width:117.66250610351562px"><strong>付费轨所占数量</strong></th></tr></thead><tbody><tr id="43aca81d-39fe-8040-95c4-f48347244e9e" dir="ltr"><td class="" style="width:155px">头像、喷漆、特写等</td><td class="" style="width:120.6624984741211px">社交个性化物品</td><td class="" style="width:84px">若干</td><td class="" style="width:120.6624984741211px">若干</td><td class="" style="width:117.66250610351562px">若干</td></tr><tr id="43aca81d-39fe-8097-aa03-f41cc8fc1a37" dir="ltr"><td class="" style="width:155px">紫皮</td><td class="" style="width:120.6624984741211px">英雄皮肤</td><td class="" style="width:84px">3</td><td class="" style="width:120.6624984741211px">2</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43aca81d-39fe-80d0-9734-c07cb661c1fe" dir="ltr"><td class="" style="width:155px">金皮</td><td class="" style="width:120.6624984741211px">皮肤</td><td class="" style="width:84px">5</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">5</td></tr><tr id="43aca81d-39fe-807c-b017-c2f0ab4ab701" dir="ltr"><td class="" style="width:155px">光子水晶</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">40000</td><td class="" style="width:120.6624984741211px">20000</td><td class="" style="width:117.66250610351562px">20000</td></tr><tr id="43aca81d-39fe-80c9-a47f-fb23af726669" dir="ltr"><td class="" style="width:155px">守望银币</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">2000</td><td class="" style="width:120.6624984741211px">1500</td><td class="" style="width:117.66250610351562px">500</td></tr><tr id="43aca81d-39fe-80d6-9d6f-f8f84e095041" dir="ltr"><td class="" style="width:155px">守望金币</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">600</td><td class="" style="width:120.6624984741211px">600</td><td class="" style="width:117.66250610351562px">600</td></tr><tr id="43aca81d-39fe-80a2-85cd-ce46b09d61b2" dir="ltr"><td class="" style="width:155px">神话棱晶</td><td class="" style="width:120.6624984741211px">货币</td><td class="" style="width:84px">80</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">80</td></tr><tr id="43aca81d-39fe-80a4-a727-f04f50eee7e7" dir="ltr"><td class="" style="width:155px">传奇补给箱</td><td class="" style="width:120.6624984741211px">道具</td><td class="" style="width:84px">1</td><td class="" style="width:120.6624984741211px">0</td><td class="" style="width:117.66250610351562px">1</td></tr><tr id="43aca81d-39fe-802e-8a5e-cd56c973d059" dir="ltr"><td class="" style="width:155px">赛季绝版称号</td><td class="" style="width:120.6624984741211px">社交个性化物品</td><td class="" style="width:84px">8</td><td class="" style="width:120.6624984741211px">8</td><td class="" style="width:117.66250610351562px">0</td></tr></tbody></table></div><p id="43aca81d-39fe-80c1-b40f-c2b7c682332c" class="" dir="auto"><strong>分布架构如下：</strong></p><figure id="43bca81d-39fe-80e7-a13e-fa9595422447" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看BP路线总览" aria-haspopup="dialog"><img loading="lazy" style="width:703.9874877929688px" src="0e80828d87d3bc3c.png" width="1900" height="461" alt="BP路线总览"></button><figcaption>BP路线总览</figcaption></figure><figure id="43aca81d-39fe-8032-9cb6-f16477366328" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看6-72级自选支线结构示例" aria-haspopup="dialog"><img loading="lazy" style="width:703.9750366210938px" src="44689af90241877b.png" width="1939" height="443" alt="6-72级自选支线结构示例"></button><figcaption>6-72级自选支线结构示例</figcaption></figure><figure id="43aca81d-39fe-80fe-81b2-e5512b6fafcb" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看73-80级纯货币线结构示例" aria-haspopup="dialog"><img loading="lazy" style="width:703.9750366210938px" src="b5ed9915acc519b0.png" width="1660" height="464" alt="73-80级纯货币线结构示例"></button><figcaption>73-80级纯货币线结构示例</figcaption></figure><figure id="43bca81d-39fe-80fa-ac56-fc48249ea28f" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看守望先锋BP奖励分布路线图简化版" aria-haspopup="dialog"><img loading="lazy" style="width:6036px" src="f84dcf0775ce410b.png" width="6036" height="2972" alt="守望先锋BP奖励分布路线图简化版"></button><figcaption>守望先锋BP奖励分布路线图简化版</figcaption></figure><p id="43aca81d-39fe-80a5-b760-cd9117edb096" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80d3-8d5e-cd41be10360e" class="" dir="auto"><strong>升级规则</strong></blockquote><p id="43aca81d-39fe-8069-ab82-d8bcc292a86b" class="" dir="auto">BP中每级间隔固定：10000 XP</p><ul id="43aca81d-39fe-80bd-81f9-e00d1a9603c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">经验获取方式<ul id="43aca81d-39fe-80ff-82bd-c562aa507dce" class="bulleted-list" dir="auto"><li style="list-style-type:circle">日常任务<ul id="43aca81d-39fe-8020-b991-fbf578b569f4" class="bulleted-list" dir="auto"><li style="list-style-type:square">每日刷新6个任务，跨日重置</li></ul><ul id="43aca81d-39fe-80f2-b992-d19908204cfd" class="bulleted-list" dir="auto"><li style="list-style-type:square">每完成1个任务获得 3000 XP，最多单日可获取 9000 XP（完成3个任务可拿满）</li></ul></li></ul><ul id="43aca81d-39fe-80e0-a183-fed4c2fb9736" class="bulleted-list" dir="auto"><li style="list-style-type:circle">周常任务<ul id="43aca81d-39fe-804a-9f2b-f314044f8a3e" class="bulleted-list" dir="auto"><li style="list-style-type:square">每周滚动推出6个任务，跨周进度和经验保存，赛季结束后重置</li></ul><ul id="43aca81d-39fe-801d-90ff-f5dd51b471e8" class="bulleted-list" dir="auto"><li style="list-style-type:square">每完成1个任务获得 5000 XP，若无往周经验积压情况下，单周内最多可获取 30000 XP（即所有6个任务完成后均可获得经验）</li></ul><ul id="43aca81d-39fe-8019-a78d-d9d48aa0c91f" class="bulleted-list" dir="auto"><li style="list-style-type:square">里程碑经验：每周解锁一个里程碑，每完成任意3个周任务视为完成一个里程碑，即可获得额外 20000 XP，也可跨周保存，按序补领</li></ul></li></ul><ul id="43aca81d-39fe-8025-a515-f83efeead375" class="bulleted-list" dir="auto"><li style="list-style-type:circle">活动 / 生涯 / 挑战任务<ul id="43aca81d-39fe-8074-920e-cbbe201c13c0" class="bulleted-list" dir="auto"><li style="list-style-type:square">和英雄、玩法、模式相关的挑战任务，完成后可获得 500-1400 XP不等，但任务是一次性的</li></ul></li></ul><ul id="43aca81d-39fe-80e1-98db-eef2ecebe894" class="bulleted-list" dir="auto"><li style="list-style-type:circle">稀缺职能奖励<ul id="43aca81d-39fe-8080-a802-ed4bc0fef9ad" class="bulleted-list" dir="auto"><li style="list-style-type:square">选择当前匹配中稀缺的职能，每日首场可获得额外500经验，当日后续每场+100经验</li></ul></li></ul><ul id="43aca81d-39fe-8024-a506-edb47abce9ff" class="bulleted-list" dir="auto"><li style="list-style-type:circle">对局结算<ul id="43aca81d-39fe-80f4-a2cd-e1f3720c3851" class="bulleted-list" dir="auto"><li style="list-style-type:square">单局结算经验公式 = 时长基础分（约 75 XP/分钟）+ 完成比赛（+200 XP）+ 坚持完赛 / 近期无秒退（+200 XP）+ 胜场奖励（+400 XP）+ 中途补位（+200 XP）</li></ul></li></ul><ul id="43aca81d-39fe-80a2-b4a1-eef445e3d33c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其他经验获取<ul id="43aca81d-39fe-80b0-9dc8-f203dc3d5600" class="bulleted-list" dir="auto"><li style="list-style-type:square">付费战令+20%经验加成，仅用于对局结算经验</li></ul><ul id="43aca81d-39fe-800a-b701-e228366f6961" class="bulleted-list" dir="auto"><li style="list-style-type:square">组队开黑+20%，仅用于对局结算经验</li></ul></li></ul></li></ul><p id="43aca81d-39fe-8019-ad57-c560a286e23b" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-8048-ba62-e3843e6ba36c" class="" dir="auto"><strong>追赶机制</strong></blockquote><p id="43aca81d-39fe-8035-b1d4-ded24bf6a233" class="" dir="auto">主要依赖周任务经验跨周存储的机制实现进度追赶，以及在赛季最后一周时通过里程碑获得大量经验。</p><p id="439ca81d-39fe-80cf-aa9b-f76cd329ee2f" class="" dir="auto">
+</p><h3 id="439ca81d-39fe-804d-87bb-f94a2b284af8" class="" dir="auto">数值计算</h3><blockquote id="439ca81d-39fe-8077-ae1f-f34140356162" class="" dir="auto"><strong>定价基准</strong></blockquote><p id="43aca81d-39fe-8067-9f9e-e71af479172a" class="" dir="auto">内容可参照前面<a href="#439ca81d-39fe-807e-980f-d033da0f4e2a" class="ref">三角洲对应模块</a>。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43aca81d-39fe-8055-bb5a-d01dd15e074c" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%"><p id="43aca81d-39fe-8089-9f64-dec057abf0cc" class="" dir="auto">值得一提：守望先锋对于BP的定价有三个档位，分别服务于小R和中 / 大R用户</p><p id="43aca81d-39fe-80c5-b612-d4ca4198a71a" class="" dir="auto">为什么三角洲没有像ow一样在BP定价上分多个档位做付费用户的垂直划分？</p><ul id="43aca81d-39fe-808d-9c7a-d62b17d35649" class="bulleted-list" dir="auto"><li style="list-style-type:disc">BP在游戏商业化模式中的定位决定<ul id="43aca81d-39fe-80f8-956b-f1d6449dc2b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲的商业化系统中，对中 / 大R玩家设置了更多更高的追求目标，如红皮抽奖、砖皮抽奖和市场购买等，BP在垂直分层中的战略地位没那么突出，主要承担任务还是稳定大盘的活跃用户，提升付费转化率</li></ul><ul id="43aca81d-39fe-80b6-ba4b-c6d56cd1e4bb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">守望先锋中，中 / 大R（全收集用户）的追求目标较少，主要集中在神话商城，没有抽奖池，现金直购下，单一神话皮肤满形态价格约在600-840之间，且每赛季只更新1-2款，付费坑不够深，所以需要在BP中继续挖掘更多付费可能性，提升ARPPU</li></ul></li></ul></div></aside><p id="439ca81d-39fe-80db-b18f-e0f3890c6b2f" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-80ee-834c-e816c6ef3db5" class="" dir="auto"><strong>活跃预期&amp;三类活跃玩家</strong></blockquote><p id="43aca81d-39fe-8021-bd4f-f19eb2da6bb8" class="" dir="auto">该小节内依然会根据三类活跃玩家预设进行活跃预期分析。</p><ul id="43aca81d-39fe-80e3-a7fa-cf2ecca23c14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">三类活跃玩家预设<ul id="43aca81d-39fe-808f-a795-fb7cfecf565d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">轻度活跃玩家（周末 / 休闲党）：每周活跃4h，集中在周末2天，每次上线游玩2h</li></ul><ul id="43aca81d-39fe-8079-82f4-ec0d525054ba" class="bulleted-list" dir="auto"><li style="list-style-type:circle">中度活跃玩家（主力）：每周活跃8h，一周内4天会上线，每次上线游玩2h</li></ul><ul id="43aca81d-39fe-80da-93b8-fa6bf63ff3b8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">重度活跃玩家（全勤党）：每周活跃21h，一周内7天均会上线，每次上线游玩3h</li></ul></li></ul><ul id="43aca81d-39fe-80de-9c99-c44111713249" class="bulleted-list" dir="auto"><li style="list-style-type:disc">测算基准和经验获取口径<ul id="43aca81d-39fe-801d-a967-ffeed6b28313" class="bulleted-list" dir="auto"><li style="list-style-type:circle">战令80级需要800000经验，赛季总共有10周</li></ul><ul id="43aca81d-39fe-8067-8a71-c1a7a70746f9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">剔除挑战任务等一次性任务奖励</li></ul><ul id="43aca81d-39fe-8080-94b3-c4107c71f94f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">剔除购买战令赠送的经验加成、开黑经验加成</li></ul><ul id="43aca81d-39fe-80ea-8361-f100b5b2eb92" class="bulleted-list" dir="auto"><li style="list-style-type:circle">剔除职能选择带来的额外经验加成</li></ul><ul id="43aca81d-39fe-8010-81a3-d7111493a7fa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">假设不存在任务积压</li></ul><ul id="43aca81d-39fe-8049-a377-d86d218555ae" class="bulleted-list" dir="auto"><li style="list-style-type:circle">假设轻度、中度、重度玩家上线当天都能完成当天的日常任务</li></ul><ul id="43aca81d-39fe-804f-881a-df3949568561" class="bulleted-list" dir="auto"><li style="list-style-type:circle">假设轻度、中度、重度玩家每周分别能完成3、5、6个周常任务，均可获得当周里程碑奖励</li></ul><ul id="43aca81d-39fe-8030-bbab-e7fb68decf6c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">对局经验计算<ul id="43aca81d-39fe-80ab-99fb-cd584a990332" class="bulleted-list" dir="auto"><li style="list-style-type:square">假设实际对局时间 = 10min，匹配排队时长 = 2min，则每小时60min内能完成5局对局</li></ul><ul id="43aca81d-39fe-80dd-9819-fc1ac5377627" class="bulleted-list" dir="auto"><li style="list-style-type:square">假设玩家没有中途推出或加入，胜率为50%</li></ul><ul id="43aca81d-39fe-80fa-89ac-e2f8489d66ea" class="bulleted-list" dir="auto"><li style="list-style-type:square">根据<a href="#43aca81d-39fe-80f4-a2cd-e1f3720c3851" class="ref">单局经验结算公式</a>，每局内获取经验值≈ 75 * 10 + 200 + 200 + 400 * 50% = 1350</li></ul><ul id="43aca81d-39fe-80f3-9b1c-f1786d16544a" class="bulleted-list" dir="auto"><li style="list-style-type:square">每小时完成5局，则经验值获取 = 1350 * 5 = 6750 XP/h</li></ul></li></ul></li></ul><div class="table-scroll"><table id="43aca81d-39fe-80c5-b4a8-f388a01d3eef" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43aca81d-39fe-800f-b38a-e449481ce4ad" dir="ltr"><th class="block-color-red_background simple-table-header" style="width:140.66250610351562px"><strong>测算项目</strong></th><th class="block-color-red_background simple-table-header" style="width:185.66250610351562px"><strong>轻度玩家</strong></th><th class="block-color-red_background simple-table-header" style="width:186.66250610351562px"><strong>中度玩家</strong></th><th class="block-color-red_background simple-table-header" style="width:181px"><strong>重度玩家</strong></th></tr></thead><tbody><tr id="43aca81d-39fe-8074-8e02-d293cbbd97f1" dir="ltr"><td class="" style="width:140.66250610351562px">每周上线天数</td><td class="" style="width:185.66250610351562px">2天</td><td class="" style="width:186.66250610351562px">4天</td><td class="" style="width:181px">7天</td></tr><tr id="43aca81d-39fe-800c-bf5e-e9a331991cf3" dir="ltr"><td class="" style="width:140.66250610351562px">每周活跃时长</td><td class="" style="width:185.66250610351562px">4h</td><td class="" style="width:186.66250610351562px">8h</td><td class="" style="width:181px">21h</td></tr><tr id="43aca81d-39fe-80fc-91df-e15ccc72b6b2" dir="ltr"><td class="" style="width:140.66250610351562px">每周对局场次</td><td class="" style="width:185.66250610351562px">20局</td><td class="" style="width:186.66250610351562px">40局</td><td class="" style="width:181px">105局</td></tr><tr id="43aca81d-39fe-80de-b359-e8a0ad4190db" dir="ltr"><td class="" style="width:140.66250610351562px">预设周常完成数量</td><td class="" style="width:185.66250610351562px">3个</td><td class="" style="width:186.66250610351562px">5个</td><td class="" style="width:181px">6个</td></tr><tr id="43aca81d-39fe-8027-ae5a-f9dd24f7dbf1" dir="ltr"><td class="" style="width:140.66250610351562px">对局所获经验</td><td class="" style="width:185.66250610351562px">4 * 6750 = 27000</td><td class="" style="width:186.66250610351562px">8 * 6750 = 54000</td><td class="" style="width:181px">21 * 6750 = 141750</td></tr><tr id="43aca81d-39fe-80f7-b2e6-ccfdb7935131" dir="ltr"><td class="" style="width:140.66250610351562px">日常所获经验</td><td class="" style="width:185.66250610351562px">2 * 9000 = 18000</td><td class="" style="width:186.66250610351562px">4 * 9000 = 36000</td><td class="" style="width:181px">7 * 9000 = 63000</td></tr><tr id="43aca81d-39fe-80d4-ac40-f2231d0171f6" dir="ltr"><td class="" style="width:140.66250610351562px">周常所获经验</td><td class="" style="width:185.66250610351562px">3 * 5000 = 15000</td><td class="" style="width:186.66250610351562px">5 * 5000 = 25000</td><td class="" style="width:181px">6 * 5000 = 30000</td></tr><tr id="43aca81d-39fe-80b5-a103-cd835cbb80f2" dir="ltr"><td class="" style="width:140.66250610351562px">里程碑所获经验</td><td class="" style="width:185.66250610351562px">20000</td><td class="" style="width:186.66250610351562px">20000</td><td class="" style="width:181px">20000</td></tr><tr id="43aca81d-39fe-8094-98f0-c859408b7d4b" dir="ltr"><td class="" style="width:140.66250610351562px">每周总经验</td><td class="" style="width:185.66250610351562px">80000</td><td class="" style="width:186.66250610351562px">135000</td><td class="" style="width:181px">254750</td></tr><tr id="43aca81d-39fe-807c-975b-fc35821b129b" dir="ltr"><td class="" style="width:140.66250610351562px">每周提升等级</td><td class="" style="width:185.66250610351562px">8级</td><td class="" style="width:186.66250610351562px">13.5级</td><td class="" style="width:181px">25.475级</td></tr><tr id="43aca81d-39fe-807e-b7f2-d80dde369eb7" dir="ltr"><td class="" style="width:140.66250610351562px">对局经验在总经验中占比</td><td class="" style="width:185.66250610351562px">33.75%</td><td class="" style="width:186.66250610351562px">40%</td><td class="" style="width:181px">55.64%</td></tr><tr id="43aca81d-39fe-802a-82d9-fe2a888f0d6f" dir="ltr"><td class="" style="width:140.66250610351562px">完成80级战令所需周数</td><td class="" style="width:185.66250610351562px">10周</td><td class="" style="width:186.66250610351562px">5.92周➡️6周</td><td class="" style="width:181px">3.14周➡️4周</td></tr></tbody></table></div><figure id="43eca81d-39fe-80b2-87c9-fcca3532668f" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看守望先锋三类玩家的每周战令经验来源占比" aria-haspopup="dialog"><img loading="lazy" style="width:6264px" src="c2dd9575c9ac4714.png" width="6264" height="2552" alt="守望先锋三类玩家的每周战令经验来源占比"></button></figure><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="📎" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43aca81d-39fe-803d-85e6-e293f02e91ea" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="📎"></span></div><div style="width:100%"><p id="43aca81d-39fe-803f-95c8-efc187916aba" class="" dir="auto">测算总结与评估</p><p id="43aca81d-39fe-8095-a3ad-f18f1d5ab227" class="" dir="auto">由上表的三类玩家活跃测算可以得出：</p><ul id="43aca81d-39fe-80f4-b3c0-d0aabd265774" class="bulleted-list" dir="auto"><li style="list-style-type:disc">三类玩家战令升级都依赖日常、周常和里程碑给予的大量经验，轻度、中度玩家尤其如此，所以<strong>围绕日常、周常和里程碑任务做活跃预期调整最有影响力，最有价值</strong></li></ul><ul id="43aca81d-39fe-80a0-84c9-c10bfb807e67" class="bulleted-list" dir="auto"><li style="list-style-type:disc">在此套假设体系中，剔除了大量额外的、不稳定的经验获取途径和加成值，结果可见：轻度玩家压线完成战令，没有容错，通常战令数值计算要预留10-20%容错空间，当前机制下的经验投放达不到要求，所以需要引入各种其他追赶和加成机制来辅助该类玩家完成战令</li></ul><ul id="43cca81d-39fe-8005-aa39-c6684f58c474" class="bulleted-list" dir="auto"><li style="list-style-type:disc">总结<ul id="43cca81d-39fe-80bf-8a06-c6859fbc3966" class="bulleted-list" dir="auto"><li style="list-style-type:circle">在现存战令设计体系中，总体而言，对玩家的活跃预期比较高</li></ul><ul id="43cca81d-39fe-809e-8b65-de90d93b6b7f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">轻度玩家较难准时完成战令升级，而重度玩家又会过早完成战令升级，赛季前中后期的WAU可能起伏较大</li></ul></li></ul></div></aside><p id="43cca81d-39fe-8049-8361-cd5fc330d3b6" class="" dir="auto">
+</p><h2 id="439ca81d-39fe-808c-b998-e6c0279dda84" class="" dir="auto">BP经验校验</h2><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="439ca81d-39fe-80b8-9a0c-f702e0d4d862" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="439ca81d-39fe-80a3-a6ca-d9f481ec6476" class="" dir="auto">数值设计之后——经济校验</p><p id="439ca81d-39fe-809b-99aa-f7a545ae72ac" class="" dir="auto">按照一个商业化内容落地流程来看，在数值设计后应该紧接着进行经济校验，但BP由Dota2起源，堡垒之夜发扬光大后，现如今已经成为非常成熟的一套商业模式，其可行性经得起考验。因此笔者决定将这一块内容改为简略讨论BP这一商业模式具备哪些优势，GaaS游戏为何如此青睐该设计。</p><p id="43aca81d-39fe-8055-8d11-e6f9e7e436a0" class="" dir="auto">Battle Pass为何能成为GaaS游戏商业化系统中必不可少的设计？</p><ul id="43aca81d-39fe-80df-a213-ea150e9a9fd4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">契合度<ul id="43aca81d-39fe-80fd-b7ca-f9be4201a3f7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">等级、奖励、任务相互作用形成玩家付费、活跃、留存的激励剂，完美符合GaaS型游戏对DAU / ARPU的基础生存要求</li></ul></li></ul><ul id="43aca81d-39fe-8037-b1bd-f8a8a2225eb9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">对玩家<ul id="43aca81d-39fe-80ec-831c-ca128af69f28" class="bulleted-list" dir="auto"><li style="list-style-type:circle">BP是免费 / 低价的低门槛商品，玩家能从中收获稳定、可视化、可被预期的奖励，相比于抽奖类不可预期商品，和卖数值、强度类高价格门槛的商品，更容易被大盘玩家所接受，且对游戏生态的破坏性较小（尤其是对于纯外观奖励的BP而言）</li></ul></li></ul><ul id="43aca81d-39fe-8063-962b-f85267ab4c83" class="bulleted-list" dir="auto"><li style="list-style-type:disc">对制作方<ul id="43aca81d-39fe-800a-9478-e4b9c51f8c31" class="bulleted-list" dir="auto"><li style="list-style-type:circle">低产能占用、高灵活性的BP就能为制作方带来稳定且可被估算的周期活跃，是一场划算的买卖</li></ul><ul id="43aca81d-39fe-80a9-b45f-c95ee6b37dfd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">BP还能促使付费转化，撬动玩家进入二次消费循环</li></ul><ul id="43aca81d-39fe-805b-983b-ff77cea100f0" class="bulleted-list" dir="auto"><li style="list-style-type:circle">形成一种与玩家双赢的良性循环，利于良好口碑的形成</li></ul></li></ul><p id="439ca81d-39fe-8072-ba5c-c9f1a457d2f2" class="" dir="auto">
+</p><p id="439ca81d-39fe-808a-a0fc-eba5b04a2b42" class="" dir="auto">在Battle Pass成为各个游戏商业化必选时，又会带来哪些隐患？</p><ul id="439ca81d-39fe-80b4-a43f-e7b9f2244dcb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">活跃施压过度<ul id="43aca81d-39fe-80d3-be92-fd19dae8a47a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">在玩家选择如此丰富的今天，设置过难的任务、过高的活跃预期来过度压榨玩家反而会加速玩家流失，所以作为设计者最大的目标是找到游戏对应受众群体所能接受的最佳平衡点，为不同活跃分层的玩家量身定制可达到、可追求的目标</li></ul></li></ul><ul id="43aca81d-39fe-805b-b3bd-ebeaffce1bea" class="bulleted-list" dir="auto"><li style="list-style-type:disc">奖励价值失衡<ul id="43bca81d-39fe-80d7-8ff1-f3be8f07d529" class="bulleted-list" dir="auto"><li style="list-style-type:circle">BP奖励价值估算过高或过低都会带来隐患</li></ul><ul id="43bca81d-39fe-8060-8c27-d43380136f26" class="bulleted-list" dir="auto"><li style="list-style-type:circle">过高则影响变现收入，甚至占用过多产能投入，影响核心游戏内容的开发，降低ROI</li></ul><ul id="43bca81d-39fe-8019-a961-e71588809628" class="bulleted-list" dir="auto"><li style="list-style-type:circle">过低则会引起玩家不满，致使玩家留存不达预期</li></ul></li></ul><ul id="43bca81d-39fe-80c2-961c-d07bfd3534bc" class="bulleted-list" dir="auto"><li style="list-style-type:disc"><strong>总结：做一个好的BP，就要根据玩法架构和游戏对应受众群体，找到活跃施压和价值变现的平衡点</strong></li></ul></div></aside><p id="437ca81d-39fe-804a-b866-ffc5fecf5de1" class="" dir="auto">
+</p><h1 id="437ca81d-39fe-802b-8ef8-fd6d8651b700" class="" dir="auto">差异对比</h1><p id="43cca81d-39fe-807c-a545-c13166be4f23" class="" dir="auto">在具体进行两个游戏BP设计的差异比对前，笔者想先对它们的游戏类型和玩法框架等更宏观的内容进行比对分析。<strong>因为设计差异本质是目的差异，而影响目的差异和决策差异的因素就是这些游戏宏观内容上的差异，游戏的基土层不一致，就会引起上层建筑的差异化。</strong></p><div class="table-scroll"><table id="43cca81d-39fe-803d-9807-f58c02da2b8f" class="simple-table" dir="ltr"><tbody><tr id="43cca81d-39fe-807a-acd2-c75bc1accee2" dir="ltr"><td class="block-color-purple_background" style="width:188.6624984741211px"><strong>对比内容</strong></td><td class="block-color-purple_background" style="width:253.66250610351562px"><strong>三角洲烽火地带</strong></td><td class="block-color-purple_background" style="width:257.6625061035156px"><strong>守望先锋</strong></td></tr><tr id="43cca81d-39fe-80cc-a6f8-ed63be4e2b9c" dir="ltr"><td class="" style="width:188.6624984741211px">游戏玩法类型</td><td class="" style="width:253.66250610351562px">英雄制搜打撤</td><td class="" style="width:257.6625061035156px">英雄制5v5竞技射击+少量PVE</td></tr><tr id="43cca81d-39fe-80b5-a060-f58398b9afcb" dir="ltr"><td class="" style="width:188.6624984741211px">体验重心</td><td class="" style="width:253.66250610351562px">局内外经济、风险和收益博弈、以小博大、局内自由度</td><td class="" style="width:257.6625061035156px">团队竞技、公平性、英雄特色与IP叙事</td></tr><tr id="43cca81d-39fe-80e1-a46f-dc2f7f97cfbe" dir="ltr"><td class="" style="width:188.6624984741211px">游戏所处生命周期</td><td class="" style="width:253.66250610351562px">2024年上线，相对年轻</td><td class="" style="width:257.6625061035156px">2016年上线，相对较老，历史包袱重</td></tr><tr id="43cca81d-39fe-80cc-9991-d9bd51d53f40" dir="ltr"><td class="" style="width:188.6624984741211px">玩家构成</td><td class="" style="width:253.66250610351562px">传统PVP射击杀手型玩家+休闲鼠鼠玩家+广大下沉泛用户市场；<br>传统F2P网游用户占主导；<br>25岁以下学生用户占比高；<br>男性玩家占绝对主导</td><td class="" style="width:257.6625061035156px">传统PVP射击杀手型玩家+IP叙事爱好者；<br>买断制时期存量用户占主导；<br>25岁以上上班族占比高，年轻用户增量少；<br>女性玩家占比相对其他FPS较高</td></tr><tr id="43cca81d-39fe-809e-a178-f90571e8856f" dir="ltr"><td class="" style="width:188.6624984741211px">核心用户的付费需求</td><td class="" style="width:253.66250610351562px">偏向实用性（安全箱）和独特性（稀有砖皮）驱动</td><td class="" style="width:257.6625061035156px">偏向纯审美 / 厨力驱动</td></tr><tr id="43cca81d-39fe-80b3-92cc-dfd099256e9c" dir="ltr"><td class="" style="width:188.6624984741211px">对付费接受程度</td><td class="" style="width:253.66250610351562px">高，因为基本盘是传统F2P网游用户</td><td class="" style="width:257.6625061035156px">中等，基本盘是买断制时期存量用户，对过高的商品定价和抽奖池接受程度有限</td></tr></tbody></table></div><p id="43cca81d-39fe-80a7-a1c6-fb8b2c0b0700" class="" dir="auto">经过上表我们对两款游戏的基土层有了一定认知，接下来对两款游戏BP设计的具体差异进行罗列分析。</p><blockquote id="43cca81d-39fe-8046-b300-f123c0f80cee" class="" dir="auto">差异1️⃣：多模式生态下BP对导流策略的差异</blockquote><ul id="43cca81d-39fe-806d-80e6-ca249b751dbb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计&amp;目的对比<ul id="43cca81d-39fe-80d4-acb4-eb536bdf98c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲有搜打撤和大战场两大模式，它通过优惠贩卖双模式战令礼包、双模式战令共享推进进度来对两个模式进行横向引流</li></ul><ul id="43cca81d-39fe-8071-8f18-c1fbbf7894df" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow有5v5、6v6、角斗领域等多个模式，它通过规划挑战、日常、周常任务等内容，将战令经验作为玩家游玩该模式或该职能的奖励，以此来为多模式、多职能和新机制引流，如：游玩角斗领域周任务进度翻倍</li></ul></li></ul><ul id="43cca81d-39fe-8079-a58e-f81b5420ad0e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">差异原因<ul id="43cca81d-39fe-8068-b40a-e17eecc8f797" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲大量使用人机加入匹配池，不需要特别严格的导流策略来安排多模式的玩家分布</li></ul><ul id="43cca81d-39fe-8081-97ef-e1264f6a217a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow没有在匹配池中应用人机，而游戏玩法本身对公平性要求更高，需要匹配池有足够数量的玩家才能保证匹配速度与对局公平性，所以利用战令经验这一低成本、可循环的奖励作为驱动，引导玩家在多模式间的人员流动，约束玩家的行为</li></ul></li></ul><ul id="43cca81d-39fe-8079-a1b5-d12a790a26b5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">思考评价<ul id="43cca81d-39fe-802a-a5c6-ee248c90fcf4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的导流策略的确有效，但也有隐患：<ul id="43cca81d-39fe-80a4-be38-e2de41584c07" class="bulleted-list" dir="auto"><li style="list-style-type:square">任务设置过多、要求过高，玩家会感到束手束脚，影响对局正常体验，如早期任务中会对玩家使用什么英雄、使用什么攻击方式做出要求</li></ul><ul id="43cca81d-39fe-802d-9928-ea53e4e0b62f" class="bulleted-list" dir="auto"><li style="list-style-type:square">正常对局结算获取经验效率低，极度依赖完成挑战 / 活跃任务获取经验值，而任务又与特定模式和游戏行为绑定，让只玩单一模式或职责的玩家很难拿满经验，导致“被迫”做不喜欢的事情</li></ul></li></ul></li></ul><figure id="43eca81d-39fe-80ee-82ad-e017df657aff" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看ow日常任务中对玩法模式和游戏行为的导流" aria-haspopup="dialog"><img loading="lazy" style="width:576px" src="cca8363f3a093d75.png" width="1474" height="1031" alt="ow日常任务中对玩法模式和游戏行为的导流"></button><figcaption>ow日常任务中对玩法模式和游戏行为的导流</figcaption></figure><blockquote id="43cca81d-39fe-805f-a912-c0f60cfcec5d" class="" dir="auto">差异2️⃣：多模式生态下BP对活跃预期管理的差异</blockquote><ul id="43cca81d-39fe-801b-b8c5-e41b87474859" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计&amp;目的对比<ul id="43cca81d-39fe-803e-b4ae-d9c498c3d48a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲对战令的每周经验获取设置上限，以此来调控内容消耗速度、控制WAU稳定和限制高低活玩家的进度差距</li></ul><ul id="43cca81d-39fe-807c-934e-ca9fd30cf83e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow没有对战令每周经验获取设置上限</li></ul></li></ul><ul id="43cca81d-39fe-80f5-a984-f9f5ee6c4ba7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">差异原因<ul id="43cca81d-39fe-8063-b2ad-e08098cac488" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲BP奖励中包含大量的功能型奖励，需要调控高低活玩家的战令进度来确保各类玩家中资源积累和养成进度基本一致，同时由于经验获取全部源于局内，以此来遏制玩家通过局内挂机等消极行为的形式快速积累经验</li></ul><ul id="43cca81d-39fe-8014-9a76-c088368bd6ac" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的BP奖励基本为纯外观型奖励，也没有复杂的外围经济结构，高低活玩家间战令推进差距大不影响正常对局</li></ul></li></ul><ul id="43cca81d-39fe-80a5-bc6f-c7b74ff27a17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">思考评价<ul id="43cca81d-39fe-80ec-97e8-fd06cbbcbf23" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲为什么敢于做战令获取经验的“硬上限”，而不怕重度活跃玩家不满或流失？<ul id="43cca81d-39fe-809d-aba3-d1e6d77d2098" class="bulleted-list" dir="auto"><li style="list-style-type:square">重度玩家活跃目标足够多：3x3任务、LBS榜单，以及最朴素的：攒资产</li></ul></li></ul><ul id="43cca81d-39fe-8070-b475-d5953cf92547" class="bulleted-list" dir="auto"><li style="list-style-type:circle">目前的ow活跃预期管理体系中，存在较大隐患：由前面的<a href="#43aca81d-39fe-80c5-b4a8-f388a01d3eef" class="ref">活跃预期测算表</a>可以看出，高活玩家容易过快肝完战令，而低活玩家挣扎在赛季末完成线上，三角洲的做法可以是一个值得参考的思路，这在后面<a href="#43cca81d-39fe-8012-bdf0-d595e371d504" class="ref">优化部分</a>会进行详细说明</li></ul></li></ul><blockquote id="43cca81d-39fe-80ef-9c66-e82c34d95802" class="" dir="auto">差异3️⃣：功能型主导BP奖励 vs 纯外观主导BP奖励</blockquote><ul id="43cca81d-39fe-80be-a383-e659fae6055f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计&amp;目的对比<ul id="43cca81d-39fe-80ee-9015-f20648e5b2cb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲BP奖励中包含大量的功能型奖励：干员解锁、安全箱权限、物资补给包等，以此为玩家提供玩法扩展、物资基础和保障</li></ul><ul id="43cca81d-39fe-806c-8db9-d2dd527e3e82" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的BP奖励中早期存在英雄解锁奖励，后期直接去除，现存BP为纯外观奖励主导，以此保证公平性，缩小新玩家、回流玩家和老玩家的差距</li></ul></li></ul><ul id="43cca81d-39fe-80b7-97a9-f9b1784c0b28" class="bulleted-list" dir="auto"><li style="list-style-type:disc">差异原因<ul id="43cca81d-39fe-80c8-9f42-cb0ffd32b1e9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲有庞大的外围经济系统，与局内玩法密切相关，同时搜打撤的玩法体系并不强调公平竞技，再加上核心用户对实用性的偏好，构成现在的战令奖励体系</li></ul><ul id="43cca81d-39fe-80a9-b740-e9ef79ae1399" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其次，三角洲虽然也属于英雄制，但其不同兵种干员之间的特化程度不高，不会形成“拿不到当季新干员就很难玩”的局面，所以现存战令仍然把干员解锁纳入奖励体系中</li></ul><ul id="43cca81d-39fe-80f5-b1f7-e0549e11dfcb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的英雄特化程度高，与当前赛季的竞技生态相关度强，新英雄作为竞技生态的新势力，如果不能尽早获取的话，很可能会影响竞技公平性</li></ul><ul id="43cca81d-39fe-809d-8cc3-d9f0ba56fc36" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其次，也因为竞技公平性，决定了ow的战令奖励中基本只能放不影响公平性的外观奖励，不过这其实也符合ow的核心用户的付费偏好</li></ul></li></ul><ul id="43cca81d-39fe-807a-8fc0-e89005cb41e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">思考评价<ul id="43cca81d-39fe-802d-9898-ccdfc144be3b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">功能型主导的BP奖励通常会带来更高的付费渗透率，但会对公平性有一定影响</li></ul><ul id="43cca81d-39fe-80f6-8bb4-c0120a3aed27" class="bulleted-list" dir="auto"><li style="list-style-type:circle">外观型主导的BP奖励审美赌注风险大，但不会对公平性产生影响</li></ul><ul id="43cca81d-39fe-8008-9ef3-c670788edfbb" class="bulleted-list" dir="auto"><li style="list-style-type:circle">选择哪一种BP奖励类型取决于游戏本身的玩法框架、生态以及核心用户群体</li></ul></li></ul><blockquote id="43cca81d-39fe-80bc-8c98-e3b29999ef9b" class="" dir="auto">差异4️⃣：BP返利策略差异</blockquote><ul id="43cca81d-39fe-8041-8cef-e17fe6d24b17" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计&amp;目的对比<ul id="43cca81d-39fe-8035-90c4-f0669a32b29c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲BP有返利机制，付费轨玩家获得的返利会比免费轨玩家更多，以此来激励玩家付费和活跃，但因有双货币隔离，玩家所获得的三角券无法用于新战令的购买</li></ul><ul id="43cca81d-39fe-802b-b53e-d96c53f92c62" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的BP中也有返利机制，所有玩家均可获得同等数额的返利，以此来激励玩家付费和活跃，并且玩家通过攒币可以白嫖新战令</li></ul></li></ul><ul id="43cca81d-39fe-80d7-8405-e6f05bdbd9bd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">差异原因<ul id="43cca81d-39fe-8061-85b7-dc8ac25da53b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲通过对免费轨的奖励压缩来提升玩家的付费转化率，并通过双货币隔离机制来禁止玩家白嫖战令，而是引导玩家前往其他商业化板块进行消费，是一个非常彻底的二次消费吸引锚，可消费范围被严格圈定，以此方式来推销游戏内的其他商品</li></ul><ul id="43cca81d-39fe-8033-8e9c-f477afbd305f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow的返利相对于三角洲更“真金白银”，但同时也要求玩家付出大量的活跃方可获取，大量货币返利集中在战令大后期，制作组可能希望用真金白银的让利强力稳固住玩家活跃</li></ul></li></ul><ul id="43cca81d-39fe-8070-ab07-f22c5d145396" class="bulleted-list" dir="auto"><li style="list-style-type:disc">思考评价<ul id="43cca81d-39fe-8009-a0bf-eac800caf7d5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">相对于外观型、功能型奖励，货币返利是一种更具普适性和吸引力的奖励，合理规划它在战令中的投放，以及思考它与其他商业化系统内容的联动，可以更好达到稳固活跃、创造收入的效果</li></ul></li></ul><blockquote id="43cca81d-39fe-803a-8669-d64bcc08dc82" class="" dir="auto">差异5️⃣：往期返场策略差异</blockquote><ul id="43cca81d-39fe-8087-986c-f6981fe4565a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计&amp;目的对比<ul id="43cca81d-39fe-80cb-959f-d52d1556ab37" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲往期战令中仅有少部分皮肤和个性化内容会在个别季节限定活动内返场，往期战令内干员可以通过做任务的形式解锁</li></ul><ul id="43cca81d-39fe-806a-8626-ca61629db349" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow实装往期战令购买和解锁系统，玩家可以获取除货币返利、神话皮肤外的所有往期战令内容，以此照顾回流玩家和新玩家，并最大化利用往期战令价值，增加收入</li></ul></li></ul><ul id="43cca81d-39fe-8055-a277-e22eb0d35561" class="bulleted-list" dir="auto"><li style="list-style-type:disc">差异原因<ul id="43cca81d-39fe-807f-abce-ee3c3690b9cc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">ow自战令上线以来，已经过4年时间，积攒的往期战令数量比三角洲多很多，同时又缺乏返场活动</li></ul><ul id="43cca81d-39fe-809e-b5a9-d70177df9d53" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其次，ow的BP作为纯外观奖励型，为了避免当期战令的审美错配，也更需要引入往期战令为玩家提供更大的选择池，稳固玩家活跃</li></ul></li></ul><ul id="43cca81d-39fe-807b-bc08-c1fc205f16fb" class="bulleted-list" dir="auto"><li style="list-style-type:disc">思考评价<ul id="43cca81d-39fe-80a8-80a7-ddde7101c508" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲自上线以来也经过了两年的时间，虽然BP为功能型奖励主导，没有ow那么大的审美错配焦虑，但其积攒的金皮、名片、表情动作等皮肤和个性化物品数量也比较多，可以适度地增加返场活动拉动活跃</li></ul></li></ul><p id="437ca81d-39fe-80b4-8a6f-f4625bb7ac16" class="" dir="auto">
+</p><h1 id="437ca81d-39fe-8052-ab35-ced3ba928f46" class="" dir="auto">复盘与优化</h1><p id="43cca81d-39fe-802a-9456-c84e07eeb4a8" class="" dir="auto">在本章节中，笔者会对游戏现存BP是否能达到最初预设的目的效果做出总结评价，再寻找存在问题，最后提出优化方案。</p><h2 id="437ca81d-39fe-801c-9aa2-eeb0825e6fd8" class="" dir="auto">三角洲</h2><h3 id="438ca81d-39fe-800e-bc46-c2421468a5c8" class="" dir="auto">复盘总结</h3><p id="43cca81d-39fe-8028-883d-db39ff47daa9" class="" dir="auto">回顾<a href="#439ca81d-39fe-8056-b690-d47f5e380942" class="ref">现存BP的目的和预期</a>，进行如下总结：</p><div class="table-scroll"><table id="43cca81d-39fe-80ce-bc97-d6ba5cbaa975" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43cca81d-39fe-8028-9613-f2a24e27e31a" dir="ltr"><th class="block-color-blue_background simple-table-header" style="width:239.66666666666666px"><strong>目的&amp;预期</strong></th><th class="block-color-blue_background simple-table-header" style="width:95.66250610351562px"><strong>是否达到</strong></th><th class="block-color-blue_background simple-table-header" style="width:346.6625061035156px"><strong>当前效果</strong></th></tr></thead><tbody><tr id="43cca81d-39fe-80a4-a1dd-ff17e846db2b" dir="ltr"><td class="" style="width:239.66666666666666px">减负，但要稳定周活跃度</td><td class="" style="width:95.66250610351562px">✅</td><td class="" style="width:346.6625061035156px">虽然无法获得具体活跃数据，但经过<a href="#43cca81d-39fe-8095-82b6-ea6cafdb49cb" class="ref">活跃预期测算</a>，三类玩家均可比较轻松地完成战令，且稳定在6-7周完成，即赛季内大部分时间内WAU均会有保障，加上赛季末追赶机制，回流玩家也能更轻松完成战令</td></tr><tr id="43cca81d-39fe-8039-a147-dd96cfdc0134" dir="ltr"><td class="" style="width:239.66666666666666px">遏制挂机和灰产，限制高低活玩家进度差距</td><td class="" style="width:95.66250610351562px">✅</td><td class="" style="width:346.6625061035156px">三类活跃玩家稳定在6-7周完成战令，进度差距不大</td></tr><tr id="43cca81d-39fe-803e-8586-f6cbca70252f" dir="ltr"><td class="" style="width:239.66666666666666px">奖励前置+货币返利，诱导二次消费，创造收入</td><td class="" style="width:95.66250610351562px">✅</td><td class="" style="width:346.6625061035156px">双货币隔离，玩家所获三角券无法购买战令或砖皮，只能在商城直购或抽奖池中进行二次消费</td></tr><tr id="43cca81d-39fe-8051-bab1-e1bd4db9cba7" dir="ltr"><td class="" style="width:239.66666666666666px">强化赛季主题和特色</td><td class="" style="width:95.66250610351562px">❌</td><td class="" style="width:346.6625061035156px">虽然加入赛季限定子弹和特殊大红，但每期战令与赛季主题的联系和赛季特色还是不够突出，有套公式的嫌疑</td></tr><tr id="43cca81d-39fe-804e-873f-c17285eb2c24" dir="ltr"><td colspan="3" class="" style="width:681.9916788736979px">总结：当前三角洲搜打撤BP框架稳定且逻辑自洽，当前设计基本能达到设计目的与预期，玩家负担较小，但BP与赛季主题的联系和特色化处理还不够。</td></tr></tbody></table></div><h3 id="438ca81d-39fe-80d3-b148-c19312dd3dff" class="" dir="auto">存在问题与优化</h3><blockquote id="43dca81d-39fe-808b-bef2-eba96b8fa052" class="" dir="auto">问题1️⃣：缺乏往期战令内容返场渠道——尤其是干员金皮</blockquote><ul id="43dca81d-39fe-8031-a5c3-cdf731abc235" class="bulleted-list" dir="auto"><li style="list-style-type:disc">三角洲距离上线已有两年时间，其积攒的往期金皮、名片、表情动作等皮肤和个性化物品数量也比较多，但目前返场活动很少，尤其往期干员金皮，目前仍处于长期绝版状态</li></ul><ul id="43dca81d-39fe-805a-bc39-c8b3710c60bf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">往期战令干员金皮虽然是80级的终极奖励，但获取难度并不大，没有必要让其长期绝版，核心思路还是要增加返场渠道，给回流和新进玩家增加获取机会</li></ul><ul id="43dca81d-39fe-8084-be95-e099adfb41e0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目前游戏内干员数量在不断增加，皮肤产能有限，每赛季新增1个干员金皮，各个干员间皮肤排期端水困难</li></ul><ul id="43dca81d-39fe-8005-9dce-e04d05d2da03" class="bulleted-list" dir="auto"><li style="list-style-type:disc">游戏内中端干员皮肤选择不足，红皮1100的售价门槛较高，更多面向的是中R以上的用户市场，而旧战令金皮不返场的情况下，对于消费层更低但数量更庞大的小R乃至部分中R用户，后进和回流玩家经常陷入无皮可用、无皮可买的境地</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-80e9-b44b-c0a3b67f5819" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%"><p id="43dca81d-39fe-8055-b857-d11ea912ef69" class="" dir="auto"><strong>优化方向一：将往期战令内容返场加入到当期战令奖励体系中。</strong></p><p id="43dca81d-39fe-8047-9c9f-dadcaeaf2be3" class="" dir="auto"><strong>设计思路：</strong></p><ul id="43dca81d-39fe-8020-8164-d05fd094d812" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么不能做<ul id="43dca81d-39fe-80c5-ade1-edd4cd6c5167" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不能让玩家太轻易获得返场内容，原因其一是要照顾老玩家心理，返场物品要维持一定的珍稀性，其二是仍然需要维持一定的错失焦虑，维持玩家对当期战令购买的紧迫感</li></ul><ul id="43dca81d-39fe-8074-a95a-c6146806c476" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不能通过类似ow那种玩家自选、直接替代当期皮肤的替换机制来做返场，首先三角洲的皮肤库存数量没有ow庞大，其次是这样的设计在一定程度上会造成美术资产的浪费，影响当期新皮肤的曝光量，再者是玩家获取返场皮肤所需成本过低，不划算</li></ul></li></ul><ul id="43dca81d-39fe-8054-8307-c93c915433ca" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么能做<ul id="43dca81d-39fe-8080-b840-d66fba66dbef" class="bulleted-list" dir="auto"><li style="list-style-type:circle">让后来者付出比当季购买更大的代价获得返场内容——以更高的价格、更高的肝度去做返场奖励的价值锚定</li></ul><ul id="43dca81d-39fe-8040-acee-f938d333aca8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">让后来者通过非定轨形式获得返场奖励——将诸多返场内容放入常驻抽奖池，玩家无法直接指定想要获取的奖励</li></ul><ul id="43eca81d-39fe-8094-95b5-faea43b29e50" class="bulleted-list" dir="auto"><li style="list-style-type:circle">用返场内容充分复利用成新的活跃追求</li></ul></li></ul><p id="43dca81d-39fe-8041-b29e-d1631733e418" class="" dir="auto"><strong>具体设计：</strong></p><ul id="43dca81d-39fe-803d-a21e-c0faa573d6d5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计参考：LOLM旧战令皮肤返场奖池</li></ul><ul id="43dca81d-39fe-800e-b110-faba171e562b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">LOLM中的机制：<ul id="43dca81d-39fe-8038-ab7f-de5ede4bb07a" class="bulleted-list" dir="auto"><li style="list-style-type:circle">在战令主线满级后的延伸奖励中投放星纹券（用于抽取返场奖池的道具）</li></ul><ul id="43dca81d-39fe-8094-8a5d-ee7cc6d978e6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">返场奖池每抽35，490星纹券保底，保底时可以8选1指定</li></ul><ul id="43dca81d-39fe-80aa-a5b7-e16cc45114fa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">返场奖池定期轮换</li></ul><ul id="43dca81d-39fe-8077-8842-c80a9f23996e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">除返场奖池外，还有星纹券消耗奖励，类似于累充奖励进度条，提供可预期的、稳固的奖励支撑，避免保底前的反馈缺失</li></ul><ul id="43eca81d-39fe-8014-8627-d6f7f2d71ef9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">星纹券也可以用点券直接购买</li></ul><figure id="43dca81d-39fe-80eb-8bb1-fcaad2e4229d" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看星纹券与返场奖励示例一" aria-haspopup="dialog"><img loading="lazy" style="width:624px" src="47c2c65e5c06ba3a.png" width="1762" height="806" alt="星纹券与返场奖励示例一"></button></figure><figure id="43dca81d-39fe-802a-9369-cc0e9b2c786c" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看星纹券与返场奖励示例二" aria-haspopup="dialog"><img loading="lazy" style="width:600.4000244140625px" src="cdd5c56b50ede5d7.png" width="1817" height="828" alt="星纹券与返场奖励示例二"></button></figure><figure id="43dca81d-39fe-804c-b27d-fdb81ee4b13e" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看星纹券与返场奖励示例三" aria-haspopup="dialog"><img loading="lazy" style="width:600.3875122070312px" src="3e3b6450bb61ce47.png" width="1763" height="806" alt="星纹券与返场奖励示例三"></button></figure></li></ul><ul id="43dca81d-39fe-80a6-825c-e27ecebb37ad" class="bulleted-list" dir="auto"><li style="list-style-type:disc">结合到三角洲中的设计<ul id="43dca81d-39fe-80d2-a5f1-e10573343247" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可以设计一个常驻的返场奖池及其相应的抽奖券，每期将固定数量的抽奖券投放到战令主线后的延伸奖励当中，该延伸奖励路线要额外付费才能开启</li></ul><ul id="43dca81d-39fe-80e2-afe7-d8f20cf63fc2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">返场奖池内容可定期轮换，除金皮外可用哈夫币、物资补给包、往期战令中的头像等个性化小道具做填充</li></ul><ul id="43dca81d-39fe-805f-be26-d3e277d3a5c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">需要有保底，每次仅保底一个未拥有皮肤，不接受玩家指定，保底条件可以设置很高，进度可以跨赛季保存</li></ul><ul id="43dca81d-39fe-806c-9443-fa1c6742444c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可以设置累计消耗奖励进度条，同样可以填充一些往期比较受欢迎的表情动作、干员名片等内容</li></ul></li></ul><p id="43dca81d-39fe-80c3-8a9d-fa479e7b8269" class="" dir="auto"><strong>这么做的理由：</strong></p><ul id="43dca81d-39fe-8056-a134-e688925a0168" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设置抽奖池，抽奖券放到延伸奖励中：<ul id="43dca81d-39fe-8018-bcc6-d6e68237b877" class="bulleted-list" dir="auto"><li style="list-style-type:circle">后来者玩家需要付出更大的活跃代价才能有机会获得返场的皮肤内容</li></ul></li></ul><ul id="43dca81d-39fe-80da-89df-db978388cfee" class="bulleted-list" dir="auto"><li style="list-style-type:disc">与返场抽奖道具相关的奖励路线要付费开启：<ul id="43dca81d-39fe-8081-95eb-d6a80e12106c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">老玩家在当时是通过付费+活跃的形式拿到奖励，后来者也应该参照这样的获取模板，不同仅通过纯活跃就获取往期战令内容</li></ul></li></ul><ul id="43dca81d-39fe-8012-96d2-cad860f7c9c2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">用往期填充物进行奖池填充：<ul id="43dca81d-39fe-80b8-8f61-cf0dac67f4ca" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不占用产能，仅仅是往期内容的复利用</li></ul></li></ul><ul id="43dca81d-39fe-80f4-b086-f5c4ccba032a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">需要保底，但保底条件可以适当调高：<ul id="43dca81d-39fe-80da-b90e-d86b7f6384b4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不能让玩家白忙活到最后什么也捞不到，严重打击积极性，但保底条件调高一些，让玩家付出足够的活跃代价才能获取到返场奖励</li></ul></li></ul><ul id="43dca81d-39fe-80f7-a16d-f73580e46ad4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">保底进度可以跨赛季保存：<ul id="43dca81d-39fe-80c5-b09d-fd114a5887c9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">避免保底条件过高导致部分玩家直接放弃，同时因为要完成主线后才能开启返场抽奖，上赛季剩下的进度也会作为这赛季继续活跃的动力</li></ul></li></ul><ul id="43dca81d-39fe-8058-8286-d8d9c3000d11" class="bulleted-list" dir="auto"><li style="list-style-type:disc">不接受指定：<ul id="43dca81d-39fe-80f2-a388-d644cdd20c16" class="bulleted-list" dir="auto"><li style="list-style-type:circle">三角洲目前皮肤储量有限，玩家可能最想要的皮肤只有1-2款，通过定轨的方式快速拿到后可能就会失去积极性</li></ul></li></ul><ul id="43dca81d-39fe-80cb-995c-c9bc0a8b62f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设置累计消耗进度条：<ul id="43dca81d-39fe-8076-bf56-e690b1d423c3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">提升保底前的反馈，同时继续复利用往期内容，不占用产能</li></ul></li></ul><p id="43dca81d-39fe-805c-95fe-efd50085639a" class="" dir="auto"><strong>可能的隐患：</strong></p><ul id="43dca81d-39fe-8075-a633-ea7d0c36bc69" class="bulleted-list" dir="auto"><li style="list-style-type:disc">当前机制下，玩家获取返场奖励所要需要付出的活跃代价已经足够高，虽然设置了付费的前置条件，但价格不宜过高，不应超过当季战令标准价格，且否则玩家会觉得“又肝又氪”，引起不满</li></ul><ul id="43dca81d-39fe-80b4-885a-fd235f03b627" class="bulleted-list" dir="auto"><li style="list-style-type:disc">当前赛季末追赶机制会解锁周上限和给予额外战令经验，为避免玩家在赛季末无限刷，所以抽奖券的投放数量和分布要加以调整和限制</li></ul><p id="43eca81d-39fe-804e-af71-cd89542afe25" class="" dir="auto"><strong>数据监测点：</strong></p><ul id="43eca81d-39fe-80c5-a805-f0e13ceb8dbd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">抽奖券支线付费率<ul id="43eca81d-39fe-8081-a61b-de8a1f7e2f52" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看玩家是否愿意付费</li></ul></li></ul><ul id="43eca81d-39fe-80a0-b038-c04b5dc69f52" class="bulleted-list" dir="auto"><li style="list-style-type:disc">已完成战令的玩家中，赛季末最终战令等级平均值<ul id="43eca81d-39fe-80a0-bef6-f118e7d51f40" class="bulleted-list" dir="auto"><li style="list-style-type:circle">若平均值上升，可能设计确实能激励玩家活跃</li></ul></li></ul><ul id="43eca81d-39fe-80bb-b3ac-c03e5ce7bad3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">DAU、WAU<ul id="43eca81d-39fe-80da-b880-e306770d5273" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看活跃曲线是否有变化</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="⚠️" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43eca81d-39fe-8076-b2e6-cc80cf4b0083" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚠️"></span></div><div style="width:100%"><p id="43eca81d-39fe-807c-95ce-fb0b8dad8723" class="" dir="auto">数据监测中，部分数据如DAU等会受到多重因素影响，所以数据的变化可能未必是设计改变引起的，也有可能是其他因素，所以虽然设置了数据埋点，在总结数据时也要辩证看待。</p></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-80f5-a06b-c5cf54a68125" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%"><p id="43dca81d-39fe-80b6-a03c-f1b998ab8c46" class="" dir="auto"><strong>优化方向二：将返场奖励加入到限时的运营活动中。</strong></p><p id="43dca81d-39fe-8041-8b90-ca25c36c4111" class="" dir="auto">三角洲往期刀皮的返场手段就属于这一大方向，如幸运鸟窝活动，姑且可以参照现有的活动框架去做往期奖励返场活动。</p><figure id="43dca81d-39fe-80a3-84d5-f3f9300df14f" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看幸运鸟窝活动返场示例" aria-haspopup="dialog"><img loading="lazy" style="width:638.3875122070312px" src="2e16f30b65fe285f.png" width="1769" height="810" alt="幸运鸟窝活动返场示例"></button></figure><p id="43dca81d-39fe-8027-905d-e66a620efc6a" class="" dir="auto"><strong>具体设计：</strong></p><ul id="43dca81d-39fe-80dd-a125-ed2d7c1aaace" class="bulleted-list" dir="auto"><li style="list-style-type:disc">设计参考：幸运鸟窝活动（S11北极星 / 黑海返场版本）</li></ul><ul id="43dca81d-39fe-8030-8277-ed1947b8370b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目前幸运鸟窝机制：<ul id="43dca81d-39fe-8043-9a65-cf47524b4d9e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家需要每日上线抽取自己的专属购买池，并按照自己的需求购买</li></ul><ul id="43dca81d-39fe-80de-a4ff-f9f6945e34d2" class="bulleted-list" dir="auto"><li style="list-style-type:circle">购买池内容每日刷新，且不一定每日都能刷出刀皮</li></ul><ul id="43dca81d-39fe-8059-a1ca-f95da27a1c14" class="bulleted-list" dir="auto"><li style="list-style-type:circle">刀皮刷新只有一次保底机会，但不能指定，保底时可能刷出来的是北极星，也可能是黑海</li></ul><ul id="43dca81d-39fe-80af-97a1-fc814419b2c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其他刀皮也在随机池子里，但没有保底，纯随机刷新</li></ul></li></ul><ul id="43dca81d-39fe-80b6-a641-f0d85d35482d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">加入战令奖励返场的幸运鸟窝设计：<ul id="43dca81d-39fe-806a-bed9-ee3c560e588c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家需要每日上线抽取自己的专属购买池，并按照自己的需求购买</li></ul><ul id="43dca81d-39fe-8070-a9a8-eb83effeae60" class="bulleted-list" dir="auto"><li style="list-style-type:circle">购买池内容每日刷新，且不一定每日都能刷出干员金皮</li></ul><ul id="43dca81d-39fe-80aa-9a09-cb03385d0e32" class="bulleted-list" dir="auto"><li style="list-style-type:circle">干员金皮只有一次保底机会，每次活动周期内仅保底一款干员金皮，具体是哪一款皮肤要与运营活动宣发统一口径，且购买价格需要比商城直售的金皮基准定价持平或略高一些</li></ul><ul id="43dca81d-39fe-8064-b993-cfba7f809e00" class="bulleted-list" dir="auto"><li style="list-style-type:circle">其他干员金皮也在随机池子里，但没有保底，纯随机刷新</li></ul></li></ul><p id="43dca81d-39fe-8090-84b5-c0e2cce2f576" class="" dir="auto"><strong>这么做的理由：</strong></p><ul id="43dca81d-39fe-80e2-9541-c0266b1f3a9e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">需要玩家每日上线刷新：<ul id="43dca81d-39fe-80d0-b466-ee9731cc56e1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">限时活动需要拉动日活</li></ul></li></ul><ul id="43dca81d-39fe-8085-9340-cec4b030e8e6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">有保底：<ul id="43dca81d-39fe-80dc-8ef9-d1cbc9f17033" class="bulleted-list" dir="auto"><li style="list-style-type:circle">活动不像无畏契约的每日商城那样是常驻的，仅有一个较小的限时窗口，所以要设置保底，避免玩家在限时活动期间积极参与后，却连心仪商品的购买资格都没有刷到</li></ul></li></ul><ul id="43dca81d-39fe-80e6-a558-d8cc7bd735e7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">每次仅保底一款，且要提前通知玩家：<ul id="43dca81d-39fe-802c-a34f-e59007d16e32" class="bulleted-list" dir="auto"><li style="list-style-type:circle">要有保底，更要让玩家对保底有预期，像刀皮返场逻辑那样的话，虽然有保底，但是两把刀随机一把保底，对于勤恳上线但歪保底的玩家而言，在这次限时活动的窗口中相当于一无所获，极容易产生“制作组在浪费我时间”的不满情绪</li></ul></li></ul><ul id="43dca81d-39fe-8026-9ce3-fe9ba6235126" class="bulleted-list" dir="auto"><li style="list-style-type:disc">提高定价：<ul id="43dca81d-39fe-808c-9f94-ddf17b611688" class="bulleted-list" dir="auto"><li style="list-style-type:circle">直购+返场的皮肤注定要比原本需要付费+活跃而得来的皮肤要高一些，这样才能照顾到老玩家心理</li></ul></li></ul><ul id="43dca81d-39fe-8056-81e6-f7e25afab940" class="bulleted-list" dir="auto"><li style="list-style-type:disc">其他金皮保留在随机池子里，随机刷新：<ul id="43dca81d-39fe-8012-b134-d130ebed0ce8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">保留在保底之外玩家刷到其他金皮的机会，形成玩家每日上线刷新的基础动力</li></ul></li></ul><p id="43dca81d-39fe-80a1-88bc-da9609ce6d2c" class="" dir="auto"><strong>可能的隐患：</strong></p><ul id="43dca81d-39fe-80d1-8381-e6c2eb8ccdda" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目前幸运鸟窝通常会绑定限时三角券发放活动一起上线，此时玩家手头可能拥有大量三角券，为避免玩家白嫖返场皮肤，需要做一定的限制：比如沿用双货币隔离，或把定价再往上提一些，确保溢价区间＞所发放的免费三角券数额</li></ul><p id="43eca81d-39fe-80a7-b83e-ffe861e98e0e" class="" dir="auto"><strong>数据监测点：</strong></p><ul id="43eca81d-39fe-8062-8d40-c54c89088ec1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">限时活动期间DAU和活动页面点击率<ul id="43eca81d-39fe-8032-b293-fef9352cfb36" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看活动参与率</li></ul></li></ul><ul id="43eca81d-39fe-80ce-b3a1-d1678527ae26" class="bulleted-list" dir="auto"><li style="list-style-type:disc">看保底过后的DAU和活动页面点击率<ul id="43eca81d-39fe-8083-91d6-ef8edf0a766b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看保底之后的参与率，以判断玩家是对保底物品兴趣最大，还是对其他物品有追求</li></ul></li></ul><ul id="43eca81d-39fe-801c-9b6d-fad6b1ab0b9d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">保底金皮付费率、收入总数<ul id="43eca81d-39fe-806b-9fb0-d52e2194eaf1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看玩家对金皮需求度，和是否愿意在活动中付费</li></ul><ul id="43eca81d-39fe-8067-a15f-c704deb5c4b4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看付费是否达到收入预期</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-808c-976a-f5fdb81ab1a7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="43dca81d-39fe-80e9-9b7c-daf3858876cf" class="" dir="auto">制作组为什么还没推出返场？</p><ul id="43dca81d-39fe-805f-9180-e9a8fbad2fcd" class="bulleted-list" dir="auto"><li style="list-style-type:disc">可能觉得时机未到，皮肤储备还不足以开放返场</li></ul><ul id="43dca81d-39fe-809d-a143-e9b9c3459e6c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">想要继续通过维持错失焦虑来保证当季皮肤的重要性，锁定往期皮肤的稀缺性，督促玩家在当季购买，当季活跃</li></ul></div></aside><p id="43dca81d-39fe-8087-8037-e49cec84c1fa" class="" dir="auto">
+</p><blockquote id="43dca81d-39fe-803b-b788-d4c00905c536" class="" dir="auto">问题2️⃣：追赶机制在赛季结束前十天才开始生效，压力过于集中</blockquote><ul id="43dca81d-39fe-80b2-a6d9-e7d1468562d4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">虽然经过测算，大部分玩家能用6-7周时间完成战令，但对赛季中期回流玩家而言，位置尴尬，有肝不满主线的可能性，又因为有周上限，赛季末爆肝压力大</li></ul><ul id="43dca81d-39fe-8024-9763-c3d2a5ccdba3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">10天时间是一个较短的窗口期，假设中期回流玩家预期自己在赛季末10天内没有时间玩太久的话，可能会直接放弃当期战令</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-8075-a195-ce4a5ab53177" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%"><p id="43dca81d-39fe-8058-b4a0-f1fc709030d3" class="" dir="auto"><strong>优化方向：引入周经验上限跨周保存机制。</strong></p><p id="43dca81d-39fe-80a4-88bf-fa2f6bf7383b" class="" dir="auto"><strong>具体设计：</strong></p><ul id="43dca81d-39fe-80cc-882c-fc551d418009" class="bulleted-list" dir="auto"><li style="list-style-type:disc">周经验上限跨周保存，最多可保存过去一周的经验，即周经验获取上限 = 当周原定获取上限 + 前一周结余获取上限 ≤ 30w</li></ul><ul id="43eca81d-39fe-800d-a0c2-f1fac82893f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">跨周保存机制与当前赛季末追赶机制并存，当赛季末时，维持现在已有设计，周上限开放，不再进行跨周保存</li></ul><figure id="43dca81d-39fe-8091-9f7f-f0d219adf5f2" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看现行周经验上限结算方案逻辑示意" aria-haspopup="dialog"><img loading="lazy" style="width:6440px" src="258907516d9e6f17.png" width="6440" height="1212" alt="现行周经验上限结算方案逻辑示意"></button><figcaption>现行周经验上限结算方案逻辑示意</figcaption></figure><figure id="43dca81d-39fe-8053-bd0a-ff9b8817a62a" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看新方案中周经验上限结算逻辑示意" aria-haspopup="dialog"><img loading="lazy" style="width:6440px" src="cab8108a864246e9.png" width="6440" height="2412" alt="新方案中周经验上限结算逻辑示意"></button><figcaption>新方案中周经验上限结算逻辑示意</figcaption></figure><figure id="43dca81d-39fe-80f8-8a4d-dccc26b0cbb5" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看新方案下连续三周经验结算示意图" aria-haspopup="dialog"><img loading="lazy" style="width:6440px" src="b55267400c4acc1b.png" width="6440" height="2692" alt="新方案下连续三周经验结算示意图"></button><figcaption>新方案下连续三周经验结算示意图</figcaption></figure><p id="43dca81d-39fe-806d-93da-c5c6b92855df" class="" dir="auto"><strong>这么做的理由：</strong></p><ul id="43dca81d-39fe-8056-907b-e084706724c7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">确保赛季中回流玩家立即有追赶发力点，不必将压力集中在赛季末的短窗口期释放</li></ul><ul id="43dca81d-39fe-80f4-ac07-c82ea396c4f6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">跨周保存的经验上限也有限制，最多只保存两周的周经验上限，总体来说还是需要玩家尽量保持每周活跃，不会对WAU影响过大</li></ul><p id="43dca81d-39fe-80bf-859c-ee6a5159559c" class="" dir="auto"><strong>可能存在隐患：</strong></p><ul id="43dca81d-39fe-8051-b12e-de20e3d6fcc8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">仍然需要参考具体的运营与活跃数据，以及具体的活跃测算来做周经验储存上限数值的调整</li></ul><p id="43eca81d-39fe-80b7-92ef-ef4f2dfe4249" class="" dir="auto"><strong>数据监测点：</strong></p><ul id="43eca81d-39fe-80de-b2ec-cc0d21e70bc5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">WAU<ul id="43eca81d-39fe-8096-bafc-ed4fa6d76b7d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看是否会影响WAU稳定</li></ul></li></ul><ul id="43eca81d-39fe-806d-bac0-c899035d1706" class="bulleted-list" dir="auto"><li style="list-style-type:disc">所有活跃用户在整个赛季时间轴中，获取经验总量的曲线变化<ul id="43eca81d-39fe-80eb-a3b4-e900cd640673" class="bulleted-list" dir="auto"><li style="list-style-type:circle">按现在的情况，曲线应该是前期、后期时有两个较高的波峰，中期较为平滑</li></ul><ul id="43eca81d-39fe-800d-a61f-f4895aa8cfe7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">若跨周保存机制生效，曲线应该是前期、后期时依旧有两个较高的波峰，中期也会出现一些小波峰</li></ul></li></ul><ul id="43eca81d-39fe-80ef-948e-cf6aa7595fb7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">完成战令主线的玩家里，他们所获取的战令经验中有多少是来自于结转经验，占比如何<ul id="43eca81d-39fe-80ea-baf7-fa6268f3db90" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看结转机制的利用率</li></ul></li></ul><ul id="43eca81d-39fe-80fc-99b1-de0b621befdc" class="bulleted-list" dir="auto"><li style="list-style-type:disc">所有活跃用户中，结转额度浪费均值<ul id="43eca81d-39fe-8036-bca8-c749bbb5e25b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看玩家是否能充分消耗完结转额度，以此判断是否需要调整结转上限</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-80bc-992c-cff5d7057d7b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="43dca81d-39fe-8088-80c1-d6a0a4108deb" class="" dir="auto">制作组为什么仅在赛季最后10天内做追赶机制？</p><ul id="43dca81d-39fe-80af-b41f-e9a3c492d9f4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">主要是为了拉高赛季末回流和活跃</li></ul><ul id="43dca81d-39fe-80ea-b115-c63f62cbde94" class="bulleted-list" dir="auto"><li style="list-style-type:disc">目前的追赶机制是由以前的限时活动转变而来，保留了原本的时效性特点</li></ul></div></aside><p id="437ca81d-39fe-80c3-8afc-d05725b8c219" class="" dir="auto">
+</p><h2 id="437ca81d-39fe-8048-ae19-fb8972f90a82" class="" dir="auto">守望先锋</h2><h3 id="437ca81d-39fe-80c1-b0fa-f5cd1f7d5256" class="" dir="auto">复盘总结</h3><blockquote id="438ca81d-39fe-8060-b416-e9b2b43f517a" class="" dir="auto">总结评价</blockquote><p id="43cca81d-39fe-8057-a7c5-e618cd238c50" class="" dir="auto">回顾<a href="#439ca81d-39fe-80c5-b2a2-fcb2fc45cf10" class="ref">现存BP的目的和预期</a>，进行如下总结：</p><div class="table-scroll"><table id="43cca81d-39fe-8057-babe-fa0d76866217" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="43cca81d-39fe-80bf-9bbf-cd18e8e9b1c7" dir="ltr"><th class="block-color-blue_background simple-table-header" style="width:239.66666666666666px"><strong>目的&amp;预期</strong></th><th class="block-color-blue_background simple-table-header" style="width:95.66250610351562px"><strong>是否达到</strong></th><th class="block-color-blue_background simple-table-header" style="width:346.6625061035156px"><strong>当前效果</strong></th></tr></thead><tbody><tr id="43cca81d-39fe-8016-8318-d9f0a4ff3c4f" dir="ltr"><td class="" style="width:239.66666666666666px">创造收入</td><td class="" style="width:95.66250610351562px">✅</td><td class="" style="width:346.6625061035156px">转免费游戏和引入BP后的首个赛季，游戏内消费额创下历史新高（来源：<a href="https://www.sec.gov/Archives/edgar/data/718877/000162828023002422/atvi123122ex991prtables.htm">动视2022Q4财报</a>）；<br>近期表现：2026.10国服新赛季取得重新开服以来最好的商业化表现（来源：<a href="https://www.nbd.com.cn/articles/2026-11-20/4654174.html">网易2026Q3业绩电话会</a>）</td></tr><tr id="43cca81d-39fe-80eb-947a-db3a85293445" dir="ltr"><td class="" style="width:239.66666666666666px">减负</td><td class="" style="width:95.66250610351562px">❌</td><td class="" style="width:346.6625061035156px">相比初版BP，当前版本的日常、周常等任务已经相应简化了很多，但由<a href="#43aca81d-39fe-80c5-b4a8-f388a01d3eef" class="ref">活跃测算表</a>可见，轻度玩家的负担仍然较大</td></tr><tr id="43cca81d-39fe-8021-a961-ff5d11a2da1d" dir="ltr"><td class="" style="width:239.66666666666666px">降低审美赌注风险</td><td class="" style="width:95.66250610351562px">✅</td><td class="" style="width:346.6625061035156px">增加支线、破解机制等选择，将选择权下放给玩家，确实能在一定程度上避免审美错配导致付费和活跃流失</td></tr><tr id="43cca81d-39fe-805e-aa52-ffd7f1e6479a" dir="ltr"><td class="" style="width:239.66666666666666px">稳定活跃</td><td class="" style="width:95.66250610351562px">一定程度上达到</td><td class="" style="width:346.6625061035156px">自2026.2（BP大改版赛季）以来，峰值在线人数最高达到过16.5w，后续峰值人数虽有回落，但最低也保持在6.5w以上，回落速度较慢（来源：<a href="https://steamcharts.com/app/2357570">steamcharts数据</a>）</td></tr><tr id="43dca81d-39fe-80d6-a5f0-d7079f668a76" dir="ltr"><td class="" style="width:239.66666666666666px">用战令经验引导玩家行为</td><td class="" style="width:95.66250610351562px">❓</td><td class="" style="width:346.6625061035156px">分两种情况：<br>1️⃣对职能选择的引导——未知：战令上线前，输出位排队时间约为7.6min，近期玩家社区统计，输出位排队时间约为4min，虽然这无法排除活跃人数差的干扰；（来源：<a href="https://overwatch.blizzard.com/en-us/news/24104605/director-s-take-opening-up-the-conversation-on-5v5-and-6v6/">官方文章统计</a>和<a href="https://www.reddit.com/r/Overwatch/comments/1yotb1x/queue_time_comparisons_for_5v5_and_6v6_role_queue/">玩家社区统计</a>）<br>2️⃣对新模式的引流——无效：虽然任务中说明参与角斗领域获取双倍战令进度，但该模式的参与率依然极低，仅占3%（来源：<a href="https://ow.blizzard.cn/news/24289101/index.html">官网总监访谈文章</a>）</td></tr><tr id="43cca81d-39fe-8005-a795-d4a85e9d10b4" dir="ltr"><td colspan="3" class="" style="width:681.9916788736979px">总结：守望先锋BP几经改版，虽未知BP在在营收中的占比，但总体带来了与前代相比更为可观的收入；一定程度上稳住了玩家活跃，但战令对玩家的活跃要求仍然较高；<strong>用战令经验引导玩家行为效果不佳，想要提升玩家参与率，还是要在核心玩法上改良，奖励驱动无法真正解决玩家的玩法偏好。</strong></td></tr></tbody></table></div><h3 id="43cca81d-39fe-8012-bdf0-d595e371d504" class="" dir="auto">存在问题与优化</h3><blockquote id="43dca81d-39fe-803f-a6a0-d9a02f657854" class="" dir="auto">问题1️⃣：没有给经验获取速度加以限制，存在自定义房间挂机刷经验的漏洞</blockquote><ul id="438ca81d-39fe-80a8-9d64-c5c6053eb356" class="bulleted-list" dir="auto"><li style="list-style-type:disc">ow中没有设定周经验获取硬上限，而部分自定义房间内可以用托比昂等英雄绕过挂机检测，以挂机的形式快速获得对局经验结算，能在短短几天内快速刷完当季战令，大量玩家参与其中</li></ul><ul id="43dca81d-39fe-802a-b51b-fac9158dd8d6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">挂机刷完之后玩家就会失去上线的动力，打破了制作组精心设计的活跃预期</li></ul><figure id="43eca81d-39fe-807e-80ba-e93767a16625" class="image" dir="ltr"><button type="button" class="enlarge" aria-label="放大查看自定义模式首页：多个托比昂挂机房" aria-haspopup="dialog"><img loading="lazy" style="width:2392px" src="4e7a2c8563381ce9.png" width="2392" height="945" alt="自定义模式首页：多个托比昂挂机房"></button><figcaption>自定义模式首页：多个托比昂挂机房</figcaption></figure><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43dca81d-39fe-80a1-b82a-fbdf3b7ba585" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%"><p id="43dca81d-39fe-8001-9759-fa08aaed4ebf" class="" dir="auto"><strong>优化方向：给自定义模式设置经验获取上限。</strong></p><p id="43eca81d-39fe-8067-861a-d346dca38123" class="" dir="auto"><strong>设计思路：</strong></p><ul id="43eca81d-39fe-8093-946b-d83b714eeb2b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么不能做<ul id="43eca81d-39fe-802a-8b8b-c2fb5e55d50d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">一刀切，直接禁止玩家在自定义房间获取经验</li></ul><ul id="43eca81d-39fe-80e6-8f83-c652d4bb645d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">挂机拿经验的行为之所以泛滥，本质上源于ow正常对局获取经验效率低、任务经验获取繁琐导致，总体来说制作组对于玩家的活跃预期还是过高，玩家负担过重导致，本来有挂机这样休闲的形式来获取经验时，部分玩家还愿意付费，一旦一刀切，付费转化率和在线时长等运营数据也会受到影响</li></ul><ul id="43eca81d-39fe-80be-b992-eb902f3c3ea8" class="bulleted-list" dir="auto"><li style="list-style-type:circle">禁止自定义房间获取战令经验，也会影响喜欢自定义模式和创意工坊的正常玩家，引起不满</li></ul></li></ul><ul id="43eca81d-39fe-807c-9233-d6fe8e90e0d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么能做<ul id="43eca81d-39fe-80a6-a661-d0f82abbf08e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">限制自定义模式的经验获取速度，给其定义一个周获取上限 / 日获取上限</li></ul></li></ul><p id="43eca81d-39fe-8082-ae0d-daf0dd202a5c" class="" dir="auto"><strong>具体设计：</strong></p><ul id="43eca81d-39fe-809e-a54d-c85668ecfbf9" class="bulleted-list" dir="auto"><li style="list-style-type:disc">这里不做具体数值的设计，但可参考堡垒之夜中对创意工坊获取经验的处理：<ul id="43eca81d-39fe-809d-a010-f0391af83f24" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每周50级上限 + 5分钟无操作暂停经验结算</li></ul></li></ul><ul id="43eca81d-39fe-8028-b6dc-f98026dacb74" class="bulleted-list" dir="auto"><li style="list-style-type:disc">结合到ow中怎么做<ul id="43eca81d-39fe-803c-be73-db4383cbef9c" class="bulleted-list" dir="auto"><li style="list-style-type:circle">可以给自定义比赛一个较为宽泛的每周经验获取上限区间，继续研究严格的挂机检测，不去硬卡玩家进度</li></ul><ul id="43eca81d-39fe-80e4-acd0-f1c4e46718f3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">或是公开允许玩家通过挂机形式获得经验，但把每日挂机获取上限调低</li></ul><ul id="43eca81d-39fe-801d-8ea1-f7efb46e1c94" class="bulleted-list" dir="auto"><li style="list-style-type:circle">持续给其他任务系统减负</li></ul></li></ul><p id="43eca81d-39fe-8055-9434-d55d203dff40" class="" dir="auto"><strong>这么做的理由：</strong></p><ul id="43eca81d-39fe-808a-9057-f5d89ed54977" class="bulleted-list" dir="auto"><li style="list-style-type:disc">给较为宽泛的周经验获取上限区间+挂机检测：<ul id="43eca81d-39fe-80a6-bf7e-ff557e4980e1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">鼓励正常游玩自定义模式</li></ul></li></ul><ul id="43eca81d-39fe-801e-9847-e3d0f0ca9368" class="bulleted-list" dir="auto"><li style="list-style-type:disc">公开允许挂机拿经验+严格限制每日挂机经验获取上限：<ul id="43eca81d-39fe-80a3-8703-e91ca58f6a48" class="bulleted-list" dir="auto"><li style="list-style-type:circle">由于挂机问题从战令上线时就已经存在，部分玩家对挂机获得经验的形式有惯性和依赖，可以留一个公开的后门让玩家以一种轻松的方式获取经验</li></ul><ul id="43eca81d-39fe-8030-b2cd-c8f7ec61945b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">但要对获取上限给予严格限制，不允许几天就靠挂机刷完的极端情况存在</li></ul><ul id="43eca81d-39fe-8040-b261-f1bbdf79b4c1" class="bulleted-list" dir="auto"><li style="list-style-type:circle">每日上限的形式能够将窗口期切分得很小，更方便限制挂机行为</li></ul></li></ul><ul id="43eca81d-39fe-80de-8d4a-c577f1373a57" class="bulleted-list" dir="auto"><li style="list-style-type:disc">持续给任务系统减负或提升正常对局经验获取效率：<ul id="43eca81d-39fe-80f7-aa4c-e4ac5cb672ce" class="bulleted-list" dir="auto"><li style="list-style-type:circle">玩家依赖挂机本质上是正常做任务负担太重，减负有利于吸引玩家回到正常的对局上</li></ul></li></ul><p id="43eca81d-39fe-802e-a3a6-c0875f99d44f" class="" dir="auto"><strong>可能存在隐患：</strong></p><ul id="43eca81d-39fe-800b-8b9d-f3767ed96ec3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">做获取上限约束的设计改动时或多或少还是会引发部分玩家的不满情绪，还是要经过详细的用户调研后再决定要不要推出这样的限制</li></ul><p id="43eca81d-39fe-80a6-ada9-cabeffa5ce3b" class="" dir="auto"><strong>数据监测点：</strong></p><p id="43eca81d-39fe-80ad-a981-fe007609b8cf" class="" dir="auto">假设设计为：以公开允许挂机拿经验+严格限制每日挂机经验获取上限</p><ul id="43eca81d-39fe-804b-b6ad-f1f81752beb8" class="bulleted-list" dir="auto"><li style="list-style-type:disc">自定义挂机的参与率<ul id="43eca81d-39fe-80e3-bda7-f163b622cad3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看玩家对挂机经验的依赖程度</li></ul></li></ul><ul id="43eca81d-39fe-80cc-9eee-f65d729f70fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家已获取的所有战令经验中，挂机获取的经验值和占比<ul id="43eca81d-39fe-8058-bf14-ea1a3d439f52" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看玩家是否积极参与挂机，是否除了挂机外还在正常玩别的模式做战令任务</li></ul></li></ul><ul id="43eca81d-39fe-8044-959e-e2aa02a46c73" class="bulleted-list" dir="auto"><li style="list-style-type:disc">战令付费率<ul id="43eca81d-39fe-80ab-8db4-fa2ef0dad996" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看限制挂机经验获取后，玩家是否还愿意购买战令</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43eca81d-39fe-8031-abf9-e466a7452d9d" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="43eca81d-39fe-80ae-9434-d5f8c2819d90" class="" dir="auto">为什么制作组现在没有对经验获取上限加以限制？</p><ul id="503b35d9-7fea-458a-927c-dd5ea1d1a749" class="bulleted-list" dir="auto"><li style="list-style-type:disc">游戏内长线目标不足，加获取上限可能会导致重度活跃用户流失</li></ul><ul id="43eca81d-39fe-8092-82cf-c412c2875d34" class="bulleted-list" dir="auto"><li style="list-style-type:disc">自定义模式虽然现在没有加经验获取硬上限，但其实有很多软限制<ul id="43eca81d-39fe-80d9-8cc5-f3cdc2af5bd5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">挂机刷奖励是自定义模式开放以来一直存在的问题，在转免费制前，部分玩家也会利用自定义模式来刷补给箱</li></ul><ul id="43eca81d-39fe-808e-8553-c7560f93d2b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">制作组对待该问题的态度可能是以发现漏洞再去修补为主</li></ul><ul id="43eca81d-39fe-8029-ab54-ff1c5cd2693b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">制作组曾经对自定义挂机和蹭奖励的行为做出过很多限制：增加挂机检测、禁止在自定义房获取经验等，但依旧被玩家通过玩特定英雄、利用连续比赛加分机制绕开种种软限制，屡禁不止</li></ul></li></ul><ul id="43eca81d-39fe-80fc-8f01-e39ffa2db4fa" class="bulleted-list" dir="auto"><li style="list-style-type:disc">随着玩家对挂机依赖性增加，制作组可能也不敢贸然做限制经验上限的举措，怕引发舆论不满</li></ul></div></aside><p id="43eca81d-39fe-800a-8bdd-d6add3193958" class="" dir="auto">
+</p><blockquote id="439ca81d-39fe-800d-83b9-d58a05769145" class="" dir="auto">问题2️⃣：日常任务存在明显断档，过期则无，对玩家的日活跃要求极高，对只在周末集中活跃的玩家不友好</blockquote><ul id="43eca81d-39fe-807d-a887-fe78f58a4c0c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">根据<a href="#43aca81d-39fe-80c5-b4a8-f388a01d3eef" class="ref">活跃预期测算表</a>可知，周末党 / 休闲党玩家虽然每周都会上线活跃，但因为上线时间仅集中在1-3天，会错过许多日常任务，直到很后期才能完成战令，虽然由于测算预设剔除了部分经验加成，结果可以认为最接近最坏打算，但总体来说，当前战令设计对周末党玩家还是不够友好</li></ul><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🛠" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43eca81d-39fe-80ce-a339-eea309ecc9da" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🛠"></span></div><div style="width:100%"><p id="43eca81d-39fe-80b3-b38f-eb070be4a258" class="" dir="auto"><strong>优化方向：减少或取消在日常任务里投放战令经验，经验平移至周常任务或其他不与时间绑定的系统。</strong></p><p id="43eca81d-39fe-8062-978f-ca92c87d203a" class="" dir="auto"><strong>设计思路：</strong></p><ul id="43eca81d-39fe-802e-aa63-f4f5dbf827a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么不能做<ul id="43eca81d-39fe-8047-ad05-f8fbc032e0a7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">完全取消日常任务 / 活动：日常任务内容具有短平快的特点，是让玩家上线时快速开一局的重要手段，不能直接取缔</li></ul></li></ul><ul id="43eca81d-39fe-8037-8664-c2d5688cd99e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">什么能做<ul id="43eca81d-39fe-80fc-8dfc-d27d965be079" class="bulleted-list" dir="auto"><li style="list-style-type:circle">给日常任务降负</li></ul></li></ul><p id="43eca81d-39fe-8080-9524-d85cf3d9df77" class="" dir="auto"><strong>具体设计：</strong></p><ul id="43eca81d-39fe-802a-af8d-e35c65dfe05b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">减少或取消在日常任务里的经验投放，与战令进度做切割</li></ul><ul id="43eca81d-39fe-80ef-9d5d-f4b8f5d19daf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">相关奖励平移至周常任务或其他不与时间严格绑定的系统中</li></ul><ul id="43eca81d-39fe-807e-87bb-d1c12f713d7c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">日常任务改而投放其他奖励</li></ul><p id="43eca81d-39fe-800a-a039-c3e8ed9a8b81" class="" dir="auto"><strong>这么做的理由：</strong></p><ul id="43eca81d-39fe-807c-b276-eb94c96f29d7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">减少需要每日上线的负担，照顾非日常打卡党玩家</li></ul><ul id="43eca81d-39fe-80e9-8df2-c687c76b3c55" class="bulleted-list" dir="auto"><li style="list-style-type:disc">日常任务保留，但与战令切割，依旧鼓励玩家每日上线，但不强制</li></ul><p id="43eca81d-39fe-80de-bf2e-ebefeea00597" class="" dir="auto"><strong>可能存在隐患：</strong></p><ul id="43eca81d-39fe-80d5-a0f2-f15403f65f51" class="bulleted-list" dir="auto"><li style="list-style-type:disc">可能会导致日活数据下降</li></ul><ul id="43eca81d-39fe-80c6-91fe-d32a02e1b5e4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">没有合适的奖励投放至日常任务，可能会增加产能或影响变现</li></ul><p id="43eca81d-39fe-8072-a4b2-d48220f1c690" class="" dir="auto"><strong>数据监测点：</strong></p><ul id="43eca81d-39fe-80fd-9fcf-def3f6c2345c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">DAU、WAU变化<ul id="43eca81d-39fe-8063-9316-c8a09ed3f48f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看是否会影响活跃</li></ul></li></ul><ul id="43eca81d-39fe-8090-9bdc-f31ee46653d0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">仅在周内上线1-3天的玩家战令完成度、完成时间，仅在周内上线1-3天且游戏时长控制在6h以内的玩家战令完成度、完成时间<ul id="43eca81d-39fe-80f7-a09b-ca9cdd7583b9" class="bulleted-list" dir="auto"><li style="list-style-type:circle">若仅在周内上线1-3天的玩家战令完成度提升，完成时间提前，则设计可能对非日常打卡党来说有效</li></ul><ul id="43eca81d-39fe-80bd-a2c0-e1788f3d68dd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">若仅在周内上线1-3天且游戏时长控制在6h以内的玩家战令完成度提升，完成时间提前，则设计可能对休闲玩家来说也有效</li></ul></li></ul><ul id="43eca81d-39fe-80e4-a527-d762be4df998" class="bulleted-list" dir="auto"><li style="list-style-type:disc">战令购买率<ul id="43eca81d-39fe-80cb-92bb-c7776e865775" class="bulleted-list" dir="auto"><li style="list-style-type:circle">看减负后玩家购买意愿有没有变化</li></ul></li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="43eca81d-39fe-8005-9abf-d71481310205" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="43eca81d-39fe-8078-b89d-df08ae78e8a5" class="" dir="auto">为什么制作组没有取消日常任务与战令的绑定？</p><ul id="43eca81d-39fe-80b1-b13f-fd202d4b3e5a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">可能没有合适的奖励可投放至日常任务</li></ul><ul id="43eca81d-39fe-809f-9a3e-fd27c56b68e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">可能认为日常任务与战令深度绑定是导流的关键策略节点，也是维持DAU的关键手段，制作组希望DAU数据能继续维持</li></ul></div></aside><p id="439ca81d-39fe-8086-a3b0-e199d32804af" class="" dir="auto">
+</p><p id="439ca81d-39fe-8050-8c07-e30a710d085f" class="" dir="auto"><em>声明：本文中大部分过往发展变动数据来源由AI爬取和收集，未必完全准确可信，仅用于做分析参考。</em></p><p id="43eca81d-39fe-80a1-a026-e6b5403f6551" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span><a class="return-link" href="#contents" hidden aria-label="返回目录"><svg aria-hidden="true" width="15" height="15" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l6-6 6 6M10 3v14"></path></svg>目录</a><dialog id="viewer" aria-label="查看图片"><div class="stage"></div><div class="controls"><button type="button" class="zoom" title="原图大小" aria-label="原图大小"><svg aria-hidden="true" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7"></circle><path d="M15 15l6 6M7 10h6"></path><path class="plus" d="M10 7v6"></path></svg></button><button type="button" class="close" autofocus title="关闭" aria-label="关闭"><svg aria-hidden="true" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"></path></svg></button></div></dialog>
+<script>(() => {
+  const toc = document.getElementById('contents');
+  const back = document.querySelector('.return-link');
+  const showBack = () => { back.hidden = toc.getBoundingClientRect().bottom > 72; };
+  window.addEventListener('scroll', showBack, {passive:true});
+  window.addEventListener('resize', showBack);
+  showBack();
+
+  // Keep normal fragment navigation, including the browser's back button.
+  function reveal(hash) {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    let changed = false;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el.tagName === 'DETAILS' && !el.open) {
+        el.open = true;
+        changed = true;
+      }
+    }
+    if (changed) target.scrollIntoView({block:'start'});
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) reveal(link.hash);
+  });
+  window.addEventListener('hashchange', () => reveal(location.hash));
+  reveal(location.hash);
+
+  const viewer = document.querySelector('#viewer');
+  const stage = viewer.querySelector('.stage');
+  const zoom = viewer.querySelector('.zoom');
+  const close = viewer.querySelector('.close');
+  let picture, drag, moved = false;
+  function size(full, x = 0.5, y = 0.5) {
+    stage.classList.toggle('full',full);
+    zoom.title = full ? '适应窗口' : '原图大小';
+    zoom.setAttribute('aria-label',zoom.title);
+    stage.scrollLeft = x * picture.offsetWidth - stage.clientWidth / 2;
+    stage.scrollTop = y * picture.offsetHeight - stage.clientHeight / 2;
+  }
+  document.querySelectorAll('button.enlarge').forEach(button => {
+    button.addEventListener('click', () => {
+      const source = button.querySelector('img');
+      picture = new Image();
+      picture.src = source.src;
+      picture.alt = source.alt;
+      picture.draggable = false;
+      stage.replaceChildren(picture);
+      moved = false;
+      viewer.showModal();
+      size(false);
+    });
+  });
+  zoom.addEventListener('click', () => size(!stage.classList.contains('full')));
+  close.addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => {
+    drag = null;
+    stage.className = 'stage';
+    stage.replaceChildren();
+    picture = null;
+  });
+  stage.addEventListener('pointerdown', e => {
+    moved = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target !== picture || !stage.classList.contains('full')) return;
+    picture.setPointerCapture(e.pointerId);
+    drag = {x:e.clientX, y:e.clientY, left:stage.scrollLeft, top:stage.scrollTop};
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved && Math.abs(dx)+Math.abs(dy)<4) return;
+    moved = true;
+    stage.classList.add('drag');
+    stage.scrollTo(drag.left - dx, drag.top - dy);
+  });
+  function endDrag() { drag = null; stage.classList.remove('drag'); }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('click', e => {
+    if (moved) return;
+    if (e.target === stage) { viewer.close(); return; }
+    const rect = picture.getBoundingClientRect();
+    size(!stage.classList.contains('full'), (e.clientX-rect.left)/rect.width, (e.clientY-rect.top)/rect.height);
+  });
+})();
+</script></body></html>

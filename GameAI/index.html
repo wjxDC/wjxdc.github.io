@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"/><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>第四节作业① 以黄金法则分析求生之路的敌人AI设计</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style>
+<style>
+#image-viewer { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; background: transparent; overflow: hidden; }
+#image-viewer::backdrop { background: rgba(0,0,0,.9); }
+#image-viewer[open] { display: flex; align-items: center; justify-content: center; }
+#image-viewer img { display: block; width: auto; height: auto; max-width: 96vw; max-height: 92vh; object-fit: contain; }
+#image-viewer button { position: fixed; top: 12px; right: 16px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; color: white; background: rgba(0,0,0,.6); font: 30px/40px sans-serif; cursor: pointer; }
+@media screen and (max-width: 940px) { body { margin: 24px auto; padding: 0 20px; } }
+@media print { #image-viewer { display: none !important; } }
+</style>
+
+<style id="article-toc-style">
+#article-toc { margin: 0 0 2rem; padding: 20px 24px; border: 1px solid rgba(55,53,47,.1); border-radius: 8px; background: #faf9f6; white-space: normal; }
+#article-toc .toc-title { margin-bottom: 10px; font-size: 1rem; font-weight: 600; }
+#article-toc ol { margin: 0; padding: 0; list-style: none; }
+#article-toc li { margin: 0; padding: 0; }
+#article-toc li > ol { margin-left: 1.25rem; border-left: 1px solid rgba(55,53,47,.12); padding-left: .75rem; }
+#article-toc a { display: block; width: fit-content; max-width: 100%; padding: 4px 0; font-size: .9rem; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+#article-toc > ol > li > a { font-weight: 600; }
+#article-toc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#article-toc a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.page-body :is(h1,h2,h3,h4,h5,h6)[id] { scroll-margin-top: 24px; }
+@media screen and (max-width: 600px) { #article-toc { padding: 16px 18px; } }
+@media print { #article-toc { break-inside: avoid; } }
+</style>
+
+<style>
+@media screen and (max-width: 940px) {
+  body {padding: 0 20px; margin: 24px auto; overflow-wrap: anywhere}
+  .page-title {font-size: clamp(1.75rem, 5.5vw, 2.5rem); line-height: 1.32}
+}
+@media screen and (max-width: 680px) {
+  .column-list {display:block}
+  .column-list .column {width:100% !important}
+  .callout {padding: 12px}
+}
+@media screen {
+  .article-table {max-width:100%; overflow-x:auto}
+  .article-table .simple-table {min-width: 640px}
+  .image img {height:auto}
+}
+</style><link rel="icon" href="../cat.svg"></head><body><article id="415ca81d-39fe-8031-99a6-c5ab12e497eb" class="page sans"><header><h1 class="page-title" dir="auto">第四节作业① 以黄金法则分析求生之路的敌人AI设计</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><nav id="article-toc" aria-label="目录"><div class="toc-title">目录</div><ol><li><a href="#415ca81d-39fe-8046-94be-d1b4b7fd476f">总览</a></li><li><a href="#415ca81d-39fe-8002-aba0-f611005a3493">黄金法则</a></li><li><a href="#415ca81d-39fe-80b9-b8a8-c8b26d1a8535">敌人种类及其行为</a><ol><li><a href="#415ca81d-39fe-80ef-8c09-d870ed017d2f">普通感染者</a><ol><li><a href="#415ca81d-39fe-803b-b09c-dfc15d5052d9">行为拆解</a></li></ol></li><li><a href="#415ca81d-39fe-80c4-adce-d65c7463e5a1">特殊感染者</a><ol><li><a href="#415ca81d-39fe-8064-b541-c32adbb39e45">行为拆解</a><ol><li><a href="#417ca81d-39fe-804a-a26f-cf6122f9c2b5">Smoker</a></li><li><a href="#417ca81d-39fe-8096-be50-c80e772fbd1c">Tank</a></li></ol></li></ol></li></ol></li><li><a href="#415ca81d-39fe-8028-8009-c955571b4994">导演系统</a><ol><li><a href="#417ca81d-39fe-803e-a5ff-c4006c9139e1">紧张度概念和衡量标准</a></li><li><a href="#417ca81d-39fe-80cf-b541-ee329d788434">导演系统的启发</a><ol><li><a href="#417ca81d-39fe-802c-8100-dac3b79a1515">启发</a></li></ol></li></ol></li></ol></nav><figure id="415ca81d-39fe-8041-9990-cdad4c8350ea" class="image" data-notion-image="image.png" dir="ltr"><a href="#embedded-image-1" data-embedded-image=""><img width="822" height="142" id="embedded-image-1" style="width:703.9750366210938px" src="1aa4255a9cf66ea7.png"/></a></figure><h1 id="415ca81d-39fe-8046-94be-d1b4b7fd476f" class="" dir="auto">总览</h1><p id="415ca81d-39fe-806e-bd6d-c4b3e90d5b30" class="" dir="auto">本文将从黄金法则的概念出发，拆解求生之路2中三大类的敌人AI行为，并根据已拆解行为分析敌人的哪些行为映照了哪些黄金法则。除此之外，本文也会简略拆解导演系统——敌人bot的统筹指挥，分析其运作原理，从中获取关卡节奏控制的启发。</p><p id="415ca81d-39fe-80af-b58c-ca6aacc31581" class="" dir="auto">
+</p><h1 id="415ca81d-39fe-8002-aba0-f611005a3493" class="" dir="auto">黄金法则</h1><p id="415ca81d-39fe-8014-91f7-ddfb2f05d895" class="" dir="auto">关键词：让玩家作弊、告诉玩家意图、可被学习和反制、对玩家行为有反应——以玩家为中心的AI行为法则</p><blockquote id="415ca81d-39fe-8031-ad07-ef910c2f4515" class="" dir="auto"><strong>法则①：让玩家”作弊“</strong></blockquote><p id="415ca81d-39fe-80e4-80b2-f89287874d1c" class="" dir="auto">AI故意给机会，让玩家赢，让玩家觉得自己厉害。</p><blockquote id="415ca81d-39fe-80b9-bf2f-d31748273011" class="" dir="auto"><strong>法则②：告诉玩家意图</strong></blockquote><p id="415ca81d-39fe-80b8-af51-df595abff56c" class="" dir="auto">让玩家读懂AI要干什么，给予暗示，把AI的思考外化</p><blockquote id="415ca81d-39fe-80c4-98f7-de1dd29c9cd2" class="" dir="auto"><strong>法则③：可被学习和反制</strong></blockquote><p id="415ca81d-39fe-809e-bce8-f7b79fc09243" class="" dir="auto">AI需要固定行为模式，让玩家能学习、能适应、能反制</p><blockquote id="415ca81d-39fe-8020-baab-f474abfdd8dc" class="" dir="auto"><strong>法则④：对玩家行为有反应</strong></blockquote><p id="415ca81d-39fe-80f0-ae56-ff719573cc57" class="" dir="auto">根据玩家操作动态调整AI行为，让玩家觉得“它在和我博弈”</p><p id="415ca81d-39fe-80a3-ba94-cfba69a6ad44" class="" dir="auto">
+</p><h1 id="415ca81d-39fe-80b9-b8a8-c8b26d1a8535" class="" dir="auto">敌人种类及其行为</h1><h2 id="415ca81d-39fe-80ef-8c09-d870ed017d2f" class="" dir="auto">普通感染者</h2><p id="415ca81d-39fe-8012-b901-c52d06c4b2b9" class="" dir="auto">普通感染者即普通丧尸，作为游戏中最常见、最底层的敌方单位，玩法定位上是用来构成战斗基础压力、消磨玩家血量和调节关卡节奏的杂兵，血量较少攻击力较低但数量众多。</p><p id="415ca81d-39fe-80aa-b10a-f3811edc962b" class="" dir="auto">根据刷新机制可以分为两种：</p><ul id="415ca81d-39fe-80ff-af14-f57defbc0778" class="bulleted-list" dir="auto"><li style="list-style-type:disc">随尸潮刷新的尸潮丧尸<ul id="417ca81d-39fe-80d6-9dfe-d0c25bf60965" class="bulleted-list" dir="auto"><li style="list-style-type:circle">触发尸潮时，系统会在玩家附近的视野盲区中刷新大量普通丧尸，他们从出生开始就会不断追击玩家直至死亡</li></ul><figure id="417ca81d-39fe-8022-b48e-ce54cc6bc8c7" class="image" style="text-align:center" data-notion-image="image%201.png" dir="ltr"><a href="#embedded-image-2" data-embedded-image=""><img width="949" height="527" loading="lazy" id="embedded-image-2" style="width:384px" src="7b16d6ed9f8d2c88.png"/></a></figure></li></ul><ul id="415ca81d-39fe-807e-b53e-df28035e65e3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">随玩家活动区域生成的游荡丧尸<ul id="417ca81d-39fe-800f-82e7-c66db515f9f6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">随玩家活动范围变化就会刷新的普通丧尸，他们在生成时会零散分布在地图各个角落，自己徘徊或与环境进行交互，直到玩家靠近才会产生仇恨，开始追击玩家直至死亡</li></ul><figure id="417ca81d-39fe-80cf-af07-e09f26a36ad7" class="image" style="text-align:center" data-notion-image="image%202.png" dir="ltr"><a href="#embedded-image-3" data-embedded-image=""><img width="1203" height="638" loading="lazy" id="embedded-image-3" style="width:432px" src="8de50fa9aafe9f96.png"/></a></figure></li></ul><p id="415ca81d-39fe-80fc-b303-cc2f32085c96" class="" dir="auto">普通丧尸中也有特殊变种，有的是穿着装备不同（如警察丧尸），有的是有一些特殊的小技能（如小丑丧尸），还有的是携带一定物资（幸存者丧尸）但他们的血量和行为逻辑与普通丧尸几乎一致，拥有的技能影响力也不大， 所以不把他们归为特殊感染者，也不作进一步的细分。</p><div id="417ca81d-39fe-80d4-b51d-defd7e5aec43" class="column-list" data-notion-column-list="" dir="auto"><div id="417ca81d-39fe-8071-a015-ce3708e76476" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-80aa-96a8-f46875940de5" class="image" data-notion-image="image%203.png" dir="ltr"><a href="#embedded-image-4" data-embedded-image=""><img width="504" height="725" loading="lazy" id="embedded-image-4" style="width:193.3125px" src="34cf50b329d2efb2.png"/></a><figcaption>警察丧尸：防爆装备令其正面完全防弹，只能通过背面对其造成伤害</figcaption></figure></div><div id="417ca81d-39fe-80c6-bffd-d9024e88bee8" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-8035-bfce-cf05c40454e9" class="image" data-notion-image="image%204.png" dir="ltr"><a href="#embedded-image-5" data-embedded-image=""><img width="367" height="457" loading="lazy" id="embedded-image-5" style="width:193.3125px" src="20930bd959b516f3.png"/></a><figcaption>小丑丧尸：移动时会发出声音，声音会吸引来更多丧尸</figcaption></figure></div><div id="417ca81d-39fe-8066-b120-e563c14816df" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-8094-861b-f129bbc3be12" class="image" data-notion-image="image%205.png" dir="ltr"><a href="#embedded-image-6" data-embedded-image=""><img width="133" height="313" loading="lazy" id="embedded-image-6" style="width:116.98750305175781px" src="516a832b5c4c20c2.png"/></a><figcaption>幸存者丧尸：打死会掉落血包等装备资源</figcaption></figure></div></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-80da-8163-e34d195ccd3f" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="415ca81d-39fe-800b-90e9-d313189192e6" class="" dir="auto">思考</p><p id="415ca81d-39fe-8057-a61e-e9e5de2960f4" class="" dir="auto">为什么要加入普通变种？</p><ul id="415ca81d-39fe-80a9-bdf3-dc103ac2e27a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">与关卡联动的世界观演绎，更具沉浸感</li></ul><ul id="415ca81d-39fe-803e-bb2e-d5646bda9dce" class="bulleted-list" dir="auto"><li style="list-style-type:disc">带来些许难度陡变，但只是让玩家处理起来多费一些时间，维持新鲜感</li></ul><p id="417ca81d-39fe-802d-96a4-cca9781ddb90" class="" dir="auto">
+</p><p id="415ca81d-39fe-80f1-9cea-f382ea88f85c" class="" dir="auto">普通感染者如何影响玩家决策？</p><ul id="415ca81d-39fe-8053-8c78-f660d512d43e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">零散感染者：让玩家探索世界时保持警惕</li></ul><ul id="415ca81d-39fe-805a-9370-ec47c69ff4e5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">尸潮：压力集中体现，消耗玩家手中战斗资源</li></ul><ul id="417ca81d-39fe-80e9-b82e-d8f9c560ae5a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">尸潮从多个方向成群出现：逼迫玩家站位，创造合作需求</li></ul><ul id="415ca81d-39fe-8047-9e12-d62be4b6d749" class="bulleted-list" dir="auto"><li style="list-style-type:disc">攻击命中时玩家移速变慢：造成落单风险，撕扯玩家防守阵线</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-80a7-9ba5-ef2b2794234a" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="415ca81d-39fe-80c3-bf1f-f2a54577043c" class="" dir="auto">启发：<strong>相同的个体能力，可以通过组织方式产生不同的遭遇体验</strong></p></div></aside><h3 id="415ca81d-39fe-803b-b09c-dfc15d5052d9" class="" dir="auto">行为拆解</h3><figure id="419ca81d-39fe-805c-8bb7-cd07baa3994e" class="image" data-notion-image="image%206.png" dir="ltr"><a href="#embedded-image-7" data-embedded-image=""><img width="6008" height="6264" loading="lazy" id="embedded-image-7" style="width:6008px" src="5e6cc4bee3ede06a.png"/></a></figure><figure id="419ca81d-39fe-80ee-8b19-e2089eb9874c" class="image" data-notion-image="image%207.png" dir="ltr"><a href="#embedded-image-8" data-embedded-image=""><img width="6008" height="5844" loading="lazy" id="embedded-image-8" style="width:6008px" src="8f05da83087c45e7.png"/></a></figure><div class="article-table"><table id="417ca81d-39fe-80ae-a083-fcb522f4face" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="417ca81d-39fe-80ec-8cc1-f7db4acac69d" dir="ltr"><th id="Otc{" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>法则</strong></th><th id="p[Kw" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>核心设计</strong></th><th id="QuA^" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>玩家感受</strong></th></tr></thead><tbody><tr id="417ca81d-39fe-804e-9d8a-f87326b0d170" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">1️⃣让玩家作弊</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 血量低，单个威胁度低</td><td id="QuA^" class="" style="width:235.66666666666666px">“它”很弱，我很强</td></tr><tr id="417ca81d-39fe-8015-962c-f1abf8b68e1f" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">2️⃣可预测</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 攻击前有挥手前摇<br/>  • 锁定玩家追击时会发出嘶吼</td><td id="QuA^" class="" style="width:235.66666666666666px">明确知道对方的攻击意图</td></tr><tr id="417ca81d-39fe-80a0-8d4d-fa760a8ccf84" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">3️⃣可学习可反制</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 被玩家推开后会被推离一段距离，或直接倒地，进入短暂僵直<br/>  • 前摇、攻击间隔、声音警告、后摇均按固定行为模板进行</td><td id="QuA^" class="" style="width:235.66666666666666px">把握好推开时机，可以无伤通关</td></tr><tr id="417ca81d-39fe-801d-addf-f7f61b427742" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">4️⃣对玩家状态有反应</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 被玩家攻击命中会有不同的受击动画反馈，并且会根据受击部位的不同进行改变：如被打肚子会捂肚子，被打腿会断腿</td><td id="QuA^" class="" style="width:235.66666666666666px">命中反馈真实，战斗沉浸感强</td></tr></tbody></table></div><h2 id="415ca81d-39fe-80c4-adce-d65c7463e5a1" class="" dir="auto">特殊感染者</h2><p id="415ca81d-39fe-8066-9d7d-d1a7ae7c8d36" class="" dir="auto">在求生之路2中，特殊感染者共有8种，其中分为6种常规特感，2种强大特感如witch、tank。他们的共性是都有自己的一套特殊技能和行为逻辑，除关卡特殊设计外，一次尸潮周期中最多只会刷一次，每次刷一只。玩法定位上，6种常规特感是带控制或范围攻击的精英怪，2种强大特感是有强力技能且高攻高血的BOSS级敌人。特感的技能搭配上普通感染者的抱团攻势是紧张节奏的发动机，促使玩家注意战术合作。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-808c-9dca-c86573ef1ca8" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="415ca81d-39fe-803e-a55b-cf2fb31f5c21" class="" dir="auto">思考</p><p id="415ca81d-39fe-80c6-b87f-f21544d7cc5f" class="" dir="auto">特殊感染者能如何影响玩家决策？</p><ul id="415ca81d-39fe-809f-8982-da2a09178b22" class="bulleted-list" dir="auto"><li style="list-style-type:disc">smoker、jockey、charger、hunter<ul id="415ca81d-39fe-808c-8c1b-c52f7076d400" class="bulleted-list" dir="auto"><li style="list-style-type:circle">拥有极强的控制技能：造成落单风险，撕扯玩家防守阵线，促使玩家紧密站位，创造合作需求</li></ul></li></ul><ul id="415ca81d-39fe-80f1-9b6e-c538ee5084c3" class="bulleted-list" dir="auto"><li style="list-style-type:disc">boomer<ul id="415ca81d-39fe-80db-a598-cc6a52144c14" class="bulleted-list" dir="auto"><li style="list-style-type:circle">死亡时自爆：玩家需要控制开火</li></ul></li></ul><ul id="415ca81d-39fe-803a-9314-d82e0c982d9b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">spitter<ul id="415ca81d-39fe-80b6-a02d-ed3d96d1b62e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">酸液对一片区域造成范围伤害并持续存在一段时间：逼迫玩家调整站位或防守位置</li></ul></li></ul><ul id="415ca81d-39fe-80e3-8bb9-e1ad0949a327" class="bulleted-list" dir="auto"><li style="list-style-type:disc">witch<ul id="415ca81d-39fe-8007-84ce-fb4fe1e7be41" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不会主动攻击，一旦被惊扰能秒杀玩家：逼迫玩家从调整路线移动避让或主动出击中选择</li></ul></li></ul><ul id="415ca81d-39fe-8010-9311-f4512377777e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">tank<ul id="415ca81d-39fe-8016-975f-c51f42eac171" class="bulleted-list" dir="auto"><li style="list-style-type:circle">血量高、会追击、丢石块：促使玩家调整行进路线，利用地形进行迂回战斗</li></ul></li></ul><p id="417ca81d-39fe-802a-aed3-c458d24966a4" class="" dir="auto">
+</p><p id="415ca81d-39fe-80e2-a2b0-cef664e59bcf" class="" dir="auto">特殊感染者如何和普通感染者打配合？</p><ul id="417ca81d-39fe-8068-83bf-c1ef13833eed" class="bulleted-list" dir="auto"><li style="list-style-type:disc">精英特感提供控场技能，Boss特感提供压迫力，普通丧尸群提供主要伤害来源和移动、视线阻挡</li></ul></div></aside><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="415ca81d-39fe-801e-9b81-cd0e5bf28edb" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="415ca81d-39fe-805a-95ed-f81ebe8e432b" class="" dir="auto">启发：<strong>不同的个体能力，通过相互的组合搭配也能产生多样化的遭遇体验</strong></p></div></aside><p id="415ca81d-39fe-8045-8b11-f2ace608f151" class="" dir="auto">
+</p><h3 id="415ca81d-39fe-8064-b541-c32adbb39e45" class="" dir="auto">行为拆解</h3><p id="415ca81d-39fe-803a-8f88-f77287d76808" class="" dir="auto">由于特殊感染者的种类较多，这里只从精英特感和Boss特感中分别挑选其中一种进行AI行为拆解：smoker、tank。</p><h4 id="417ca81d-39fe-804a-a26f-cf6122f9c2b5" class="" dir="auto">Smoker</h4><figure id="419ca81d-39fe-809a-8c7d-d5a2c158be48" class="image" data-notion-image="image%208.png" dir="ltr"><a href="#embedded-image-9" data-embedded-image=""><img width="6008" height="7888" loading="lazy" id="embedded-image-9" style="width:6008px" src="d1505c71fbfacf13.png"/></a></figure><div class="article-table"><table id="417ca81d-39fe-800d-a83b-cee9871c19ac" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="417ca81d-39fe-80e8-9d40-ccc0492e4846" dir="ltr"><th id="Otc{" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>法则</strong></th><th id="p[Kw" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>核心设计</strong></th><th id="QuA^" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>玩家感受</strong></th></tr></thead><tbody><tr id="417ca81d-39fe-800a-bd27-c74734b9e0a9" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">1️⃣让玩家作弊</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 有技能CD<br/>  • 攻击后会原地停留</td><td id="QuA^" class="" style="width:235.66666666666666px">有安全期，操作快就能反杀</td></tr><tr id="417ca81d-39fe-808c-847a-cc2b5c76bf78" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">2️⃣可预测</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 有前摇、声音警告</td><td id="QuA^" class="" style="width:235.66666666666666px">能猜测敌人大概方位和攻击状态</td></tr><tr id="417ca81d-39fe-80be-8155-e8bbbbee0144" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">3️⃣可学习可反制</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 完全束缚前舌头可以被主动割断<br/>  • 前摇、CD、声音警告、后摇均按固定行为模板进行</td><td id="QuA^" class="" style="width:235.66666666666666px">把握好时机，无需队友帮助也能反制</td></tr><tr id="417ca81d-39fe-80ad-a1ab-e691ca4b0272" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">4️⃣对玩家状态有反应</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 根据目标玩家位置，会利用地形选择攻击位置<br/>  • 一次攻击失利会逃走和躲进掩体</td><td id="QuA^" class="" style="width:235.66666666666666px">“它”在和我博弈</td></tr></tbody></table></div><p id="419ca81d-39fe-8003-8934-e9a62e7c5225" class="" dir="auto">
+</p><div id="417ca81d-39fe-804d-bc9a-cda15a4accc0" class="column-list" data-notion-column-list="" dir="auto"><div id="417ca81d-39fe-8051-b8f2-d3bbc33f2cc1" style="width:15.625%" class="column" data-notion-column-ratio="0.15625" dir="auto"><figure id="417ca81d-39fe-80f6-9465-f362b2afbc78" class="image" data-notion-image="01_%E5%BE%85%E6%9C%BA%E7%A4%BA%E6%84%8F_%E7%AB%99%E7%AB%8B%E6%A8%A1%E5%9E%8B.png" dir="ltr"><a href="#embedded-image-10" data-embedded-image=""><img width="477" height="989" loading="lazy" id="embedded-image-10" style="width:84px" src="3805177bd1fba48a.png"/></a><figcaption>待机</figcaption></figure><p id="417ca81d-39fe-80d8-93e9-eb50ebbaa114" class="" dir="auto">
+</p></div><div id="417ca81d-39fe-80c7-a2dc-f3b72c6f1750" style="width:31.25%" class="column" data-notion-column-ratio="0.3125" dir="auto"><figure id="417ca81d-39fe-805a-b648-ca279f6ab6d6" class="image" data-notion-image="image%209.png" dir="ltr"><a href="#embedded-image-11" data-embedded-image=""><img width="355" height="337" loading="lazy" id="embedded-image-11" style="width:192px" src="65aaf0ac8bed0e71.png"/></a><figcaption>拖拽玩家</figcaption></figure></div><div id="417ca81d-39fe-8008-8952-fcf6176fe6f6" style="width:28.125%" class="column" data-notion-column-ratio="0.28125" dir="auto"><figure id="417ca81d-39fe-80b9-a02d-ca7e27b67990" class="image" data-notion-image="image%2010.png" dir="ltr"><a href="#embedded-image-12" data-embedded-image=""><img width="381" height="483" loading="lazy" id="embedded-image-12" style="width:240px" src="0d0595df46dacec7.png"/></a><figcaption>近身抓挠</figcaption></figure><p id="417ca81d-39fe-8026-82e5-e512512cbf49" class="" dir="auto">
+</p></div><div id="417ca81d-39fe-80f3-97f0-f9564bd30ba9" style="width:25%" class="column" data-notion-column-ratio="0.25" dir="auto"><figure id="417ca81d-39fe-801c-996e-e45e0af0c690" class="image" data-notion-image="image%2011.png" dir="ltr"><a href="#embedded-image-13" data-embedded-image=""><img width="192" height="379" loading="lazy" id="embedded-image-13" style="width:108px" src="9636bf3a02e041ec.png"/></a><figcaption>悬吊勒颈</figcaption></figure></div></div><h4 id="417ca81d-39fe-8096-be50-c80e772fbd1c" class="" dir="auto">Tank</h4><figure id="419ca81d-39fe-80f4-b4b7-def34a189523" class="image" data-notion-image="image%2012.png" dir="ltr"><a href="#embedded-image-14" data-embedded-image=""><img width="6008" height="7448" loading="lazy" id="embedded-image-14" style="width:6008px" src="6e907fe170a81e3a.png"/></a></figure><p id="417ca81d-39fe-80d6-8e75-dad6dba3c93b" class="" dir="auto">
+</p><div class="article-table"><table id="417ca81d-39fe-8083-b08c-df0dfe41a447" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="417ca81d-39fe-8053-96dc-f1dc6d464e27" dir="ltr"><th id="Otc{" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>法则</strong></th><th id="p[Kw" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>核心设计</strong></th><th id="QuA^" class="block-color-orange_background simple-table-header" style="width:235.66666666666666px"><strong>玩家感受</strong></th></tr></thead><tbody><tr id="417ca81d-39fe-80a0-a39b-ffa7a0d2eed5" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">1️⃣让玩家作弊</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 受到玩家攻击后追击速度减缓，移速比玩家要慢</td><td id="QuA^" class="" style="width:235.66666666666666px">我能遛“它”</td></tr><tr id="417ca81d-39fe-80ae-bab0-ccac72eac84a" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">2️⃣可预测</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 有登场、吼叫、音乐提示<br/>  • 投石动作前摇易分辨，时间长</td><td id="QuA^" class="" style="width:235.66666666666666px">能清楚感知到敌人存在，并通过动作前摇预测它要释放的技能</td></tr><tr id="417ca81d-39fe-8012-89a3-ec0a81691660" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">3️⃣可学习可反制</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 石头飞行过程中若遇到地形障碍或枪械攻击会被击碎<br/>  • 三套动作逻辑固定</td><td id="QuA^" class="" style="width:235.66666666666666px">准度足够或对地形熟悉，可以完美解决一部分攻击</td></tr><tr id="417ca81d-39fe-8007-ac75-d5f7f0ee2ad3" dir="ltr"><td id="Otc{" class="" style="width:235.66666666666666px">4️⃣对玩家状态有反应</td><td id="p[Kw" class="" style="width:235.66666666666666px">  • 根据目标玩家位置，判断距离，或根据环境要素，选择行动<br/>  • 根据玩家输出高低选择优先处理目标</td><td id="QuA^" class="" style="width:235.66666666666666px">“它”有几套不同的策略方案，还懂得优先解决高威胁目标，在和团队博弈</td></tr></tbody></table></div><p id="419ca81d-39fe-80fe-a025-ce02217be537" class="" dir="auto">
+</p><div id="417ca81d-39fe-80e3-bc4b-dde1f683bde6" class="column-list" data-notion-column-list="" dir="auto"><div id="417ca81d-39fe-80e6-a9c7-e33fcc24251c" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-80af-b795-c3996cad5a7c" class="image" data-notion-image="image%2013.png" dir="ltr"><a href="#embedded-image-15" data-embedded-image=""><img width="618" height="598" loading="lazy" id="embedded-image-15" style="width:192px" src="483e990ed71cdfaf.png"/></a><figcaption>投石</figcaption></figure></div><div id="417ca81d-39fe-809f-9d99-ea864b7facf6" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-800c-8216-e98a39eeaad8" class="image" data-notion-image="image%2014.png" dir="ltr"><a href="#embedded-image-16" data-embedded-image=""><img width="999" height="595" loading="lazy" id="embedded-image-16" style="width:476.9125061035156px" src="c88abbc21b3f5a92.png"/></a><figcaption>扔车</figcaption></figure></div><div id="417ca81d-39fe-80d3-a541-e56946b9c8ff" style="width:33.33333333333333%" class="column" data-notion-column-ratio="0.3333333333333333" dir="auto"><figure id="417ca81d-39fe-80ca-83e5-e4ffb184f523" class="image" data-notion-image="03_%E8%BF%91%E8%BA%AB%E6%8C%A5%E6%8B%B3_%E5%AE%8C%E6%95%B4%E5%8A%A8%E5%9B%BE_%E6%A8%A1%E7%BB%84%E6%BC%94%E7%A4%BA.gif" dir="ltr"><a href="#embedded-image-17" data-embedded-image=""><img width="512" height="512" loading="lazy" id="embedded-image-17" style="width:193.3249969482422px" src="c73be4234ee924a3.gif"/></a><figcaption>近身挥拳</figcaption></figure></div></div><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="417ca81d-39fe-80df-b33a-e0cbf23aa903" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="417ca81d-39fe-80dc-bd86-dce64c04b210" class="" dir="auto">值得一提的设计：求生之路的无障碍报幕框</p><figure id="417ca81d-39fe-8079-8fb9-f4e5fa05a00c" class="image" data-notion-image="image%2015.png" dir="ltr"><a href="#embedded-image-18" data-embedded-image=""><img width="372" height="126" loading="lazy" id="embedded-image-18" style="width:355.9750061035156px" src="c94d0e755939f6e0.png"/></a></figure><ul id="417ca81d-39fe-809d-abf9-dc5225a5ac34" class="bulleted-list" dir="auto"><li style="list-style-type:disc">用颜色区分角色和怪物单位，用角色说的话来牵引和提醒玩家，用动作描述来预警敌人行为<ul id="417ca81d-39fe-80cb-b72b-e10b75514f8e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不仅是对听障人士的人文关怀，更是为所有玩家提供了更准确的战斗信息，让敌人行动更可预测，同时方便玩家在不开麦的情况下完成团队合作</li></ul><ul id="417ca81d-39fe-80fd-a4d0-d165d88486e7" class="bulleted-list" dir="auto"><li style="list-style-type:circle">帮助玩家建立起“字幕 - 声音- 敌人”的联系，降低敌人的识别门槛</li></ul></li></ul></div></aside><p id="419ca81d-39fe-8085-ba2f-f4b584008d14" class="" dir="auto">
+</p><h1 id="415ca81d-39fe-8028-8009-c955571b4994" class="" dir="auto">导演系统</h1><p id="415ca81d-39fe-800d-b633-ce29bf2a9594" class="" dir="auto"><em>一句话总结：导演系统是游戏中所有敌人AI的总指挥官，它通过“紧张度”为标准实时调控敌人AI和物资补给的投放时机和位置，令每一个敌人AI能在可控范围内演绎好自己的角色。</em></p><h2 id="417ca81d-39fe-803e-a5ff-c4006c9139e1" class="" dir="auto">紧张度概念和衡量标准</h2><blockquote id="417ca81d-39fe-8030-8884-eefdf0bd8139" class="" dir="auto">什么是紧张度？</blockquote><p id="417ca81d-39fe-8056-886f-ee9cfcf07030" class="" dir="auto">紧张度（Intensity）是通过各种战斗事件评估出来的数值。</p><blockquote id="417ca81d-39fe-8084-97b3-f5d42f593361" class="" dir="auto">紧张度的衡量标准是什么？</blockquote><p id="417ca81d-39fe-808b-a303-df2fab88a101" class="" dir="auto">紧张度取用4人玩家队伍中的最大值。其评判标准如下（据已公开模型）：</p><ul id="417ca81d-39fe-80fd-953b-cc2ba85b674a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">被敌人打伤——紧张度⬆️</li></ul><ul id="417ca81d-39fe-8087-88db-d9ff7dc0186f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">队友倒地——紧张度⬆️</li></ul><ul id="417ca81d-39fe-80f9-bff8-c8d813355d53" class="bulleted-list" dir="auto"><li style="list-style-type:disc">失足挂边——紧张度⬆️</li></ul><ul id="417ca81d-39fe-80a7-b250-f8677a70bc33" class="bulleted-list" dir="auto"><li style="list-style-type:disc">附近敌人死亡累计——距离越近、数量越多，紧张度⬆️</li></ul><ul id="417ca81d-39fe-801b-8afe-cff6d0b909f7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">存在误区：血量高的玩家可能刚经历一场激烈的战斗，处于“紧张状态”；血量低的玩家可能只是在跑图，处于“放松状态”，所以在选取衡量标准时需要进行多情况考虑</li></ul><p id="417ca81d-39fe-80ba-a8f0-d9dd9dda13a4" class="" dir="auto">通过紧张度的积累——维持——消退可以形成紧张——喘息——再紧张的关卡心流循环，而紧张度也是导演系统评判需不需要补充投放敌人或物资的标准。</p><figure id="417ca81d-39fe-8009-bc15-f48192653497" class="image" data-notion-image="image%2016.png" dir="ltr"><a href="#embedded-image-19" data-embedded-image=""><img width="759" height="277" loading="lazy" id="embedded-image-19" style="width:703.9874877929688px" src="a5b77041cbcd65d2.png"/></a></figure><p id="418ca81d-39fe-80d8-94df-d7987836a6c6" class="" dir="auto">
+</p><h2 id="417ca81d-39fe-80cf-b541-ee329d788434" class="" dir="auto">导演系统的启发</h2><p id="417ca81d-39fe-80b1-93c8-d7c8645faded" class="" dir="auto">目前国内市场上PVP射击游戏众多，竞争激烈，部分公司也将目光转向PVE射击意图开拓市场盘子。近年来新上线的、正在研发的游戏中如《逆战未来》、《逆向坍塌：F》、《少女前线：蓝蝶契约》等就是重PVE的射击游戏项目。但PVE射击游戏相对于PVP射击有一大天然劣势——重内容更新而非玩家对战的玩法致使对制作组产能要求极高。要在有限的产能下做出能维持玩家粘性的PVE射击游戏，<strong>如何提升游戏的可重复游玩价值</strong>就是一个不得不研究的课题。</p><p id="417ca81d-39fe-8025-921d-c2285a0610f6" class="" dir="auto">事实上，以现有的PVE射击游戏设计，其局内关卡的可复玩性仍然令人担忧。拿《逆战未来》来说，每一关都是线性关卡，仍然依赖固定布置的敌人和补给点，很快就会让复刷变得无趣。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="417ca81d-39fe-8038-9d0a-c7620ce4f892" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="417ca81d-39fe-8042-9912-ded2d03dcc5a" class="" dir="auto">固定的关卡布置和敌人投放点位为什么会令复玩变得无趣？</p><ul id="417ca81d-39fe-8049-b3e4-cd343eabe426" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家很擅长记忆固定位置</li></ul><ul id="417ca81d-39fe-8061-9f76-f6612b3e4518" class="bulleted-list" dir="auto"><li style="list-style-type:disc">关卡的悬念会随着复玩迅速消失</li></ul><ul id="417ca81d-39fe-803d-aa0a-cd9ec7714bda" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家很容易找到每次都奏效的最优解</li></ul><ul id="417ca81d-39fe-8099-b7a7-fdf310da9854" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家会开始期望、要求其他玩家和他一样记住每一处固定细节，这样能以更高效率速刷</li></ul><ul id="417ca81d-39fe-80d3-b300-e2787d88f96a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">合作被破坏，演变成一场竞速</li></ul><p id="417ca81d-39fe-8038-a13f-d338e2d87f65" class="" dir="auto">当然，《逆战未来》的养成框架更像是传统的MMO，关卡更多是养成验证的场所，有些关卡在设计上就是养成不够就无法通过的，且服务的主要目标用户是逆战端游老玩家，老玩家已经习惯“速刷”和“最优解”的环境，这可能是他们在一开始没有考虑把复玩性做得更好的原因。</p></div></aside><h3 id="417ca81d-39fe-802c-8100-dac3b79a1515" class="" dir="auto">启发</h3><p id="417ca81d-39fe-804d-b5f5-e2955d3b43c5" class="" dir="auto">求生之路作为一款经久不衰的PVE射击游戏，其经历了二十年的时间依然维持峰值在线3-4w的人数，导演系统带来的高重复游玩价值功不可没。</p><p id="417ca81d-39fe-8016-8eda-fb818c87fafa" class="" dir="auto">归根结底，导演系统通过严密的标准提取和规则制定，借助程序化运行实现“有结构的不可预测性”，从而提升复玩价值。</p><p id="417ca81d-39fe-8052-a011-d59c4eebf433" class="" dir="auto">它提出“紧张度”概念，精确提取出四项最直接有力的衡量标准，又通过敌人刷新频率CD、刷新位置控制等规则限制，形成一套“随机性可控”的系统。</p><p id="418ca81d-39fe-8072-9423-e8995e9b3fa5" class="" dir="auto">并不是说每个游戏都要沿用这套导演系统，根据游戏玩法框架的不同，随机性的加入方式也不同。但从这套设计逻辑中可以得到一些思路<span style="border-bottom:0.05em solid">启发</span>：</p><p id="418ca81d-39fe-80ca-99c4-d1ed8aa461a0" class="" dir="auto">制造一套目标固定，规则严密，过程随机的关卡节奏调控系统可以大幅提升游戏重复游玩的价值。关键和难点都在于随机规则的搭建过程，如用什么值能代表玩家当前游玩状态、应该在什么时机加入变奏等，这个过程虽然复杂， 但一旦搭建好后，向其中填充新内容和玩法的难度将大大降低，在一定程度上能解决PVE游戏的产能焦虑问题。</p><p id="418ca81d-39fe-80a1-ba83-ecc332354ac9" class="" dir="auto">求生之路的导演系统提供了一个规则控制体验代替固定体验的优秀范本与实践，可供后来的游戏参考。</p><aside class="block-color-gray_background callout" data-notion-callout="" data-notion-callout-icon="🗣" data-notion-callout-background="gray_background" style="white-space:pre-wrap;display:flex" id="418ca81d-39fe-803c-83b9-ca8b0ee22bf6" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="🗣"></span></div><div style="width:100%"><p id="418ca81d-39fe-80b2-a09c-c8bb4c28aa29" class="" dir="auto">对比思考：是否PVE敌人BOT比PVP敌人BOT更需要随机性</p><p id="418ca81d-39fe-8015-9f9c-c4464e07aed3" class="" dir="auto">从两者的玩法定位上来说，PVE敌人BOT的确需要比PVP的更需要随机性。</p><ul id="418ca81d-39fe-80fd-96e4-eb785dfdd8a4" class="bulleted-list" dir="auto"><li style="list-style-type:disc">PVE敌人BOT定位：玩法内容本身<ul id="418ca81d-39fe-8023-ae3d-f622960df624" class="bulleted-list" dir="auto"><li style="list-style-type:circle">更需要显得“聪明”，制造出其不意的惊喜</li></ul><ul id="418ca81d-39fe-803a-82a1-f0d3ef3f33b3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">不会以“模仿真人”为最佳准则，而更着重放大他们各自的技能特点和关卡职责定位</li></ul></li></ul><ul id="418ca81d-39fe-803e-9ee9-c38b5ddffe36" class="bulleted-list" dir="auto"><li style="list-style-type:disc">PVP敌人BOT定位：引导新人或elo填充，帮助玩家建立自信<ul id="418ca81d-39fe-8060-b8da-c59474e57a9f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">更需要有稳定、可预测的行为模式，避免影响玩家真正核心的PVP体验</li></ul></li></ul></div></aside><p id="419ca81d-39fe-80d8-8ddf-cbf21a791a42" class="" dir="auto">
+</p><p id="417ca81d-39fe-8049-a14b-d236855bf5cc" class="" dir="auto"><em>注：本文部分名词和设计信息源来自Michael Booth, Valve所作分享演示《The AI Systerms of Left 4 Dead》。</em></p><p id="417ca81d-39fe-80aa-b6f8-fb0044c7f5df" class="" dir="auto">
+</p><p id="418ca81d-39fe-8019-bfe3-f63eb2c59a7b" class="" dir="auto">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span>
+<dialog id="image-viewer" aria-label="图片预览"><img alt=""/><button type="button" aria-label="关闭">×</button></dialog>
+<script>
+(() => {
+  const viewer = document.getElementById('image-viewer');
+  const preview = viewer.querySelector('img');
+  document.querySelectorAll('a[data-embedded-image]').forEach(link => {
+    link.addEventListener('click', event => {
+      const source = link.querySelector('img');
+      if (!source || !viewer.showModal) return;
+      event.preventDefault();
+      preview.src = source.src;
+      preview.alt = source.alt || link.closest('figure')?.querySelector('figcaption')?.textContent || '';
+      viewer.showModal();
+    });
+  });
+  viewer.querySelector('button').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => preview.removeAttribute('src'));
+})();
+</script>
+</body></html>

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>第二节作业 三角洲的社交系统对四维度玩家的覆盖情况</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+/* Override strong tags inside headings to maintain consistent weight */
+h1 strong,
+h2 strong,
+h3 strong {
+	font-weight: 600;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 10px;
+	padding: 1rem;
+	/* Paint a complete callout box on every PDF page fragment. */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* For default-background callouts, render the border outline. */
+.callout.block-color-default_background {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+/*
+ * Toggles and callouts hold arbitrary content, so they can easily be taller
+ * than a page. They must stay breakable: avoiding breaks inside them makes
+ * Chromium push the whole block onto the next page, which leaves the previous
+ * page mostly empty before every long toggle.
+ */
+details,
+aside {
+	margin: 1.25em 0;
+}
+
+/* Keep a toggle's title on the same page as the start of its content. */
+summary {
+	page-break-after: avoid;
+	break-after: avoid;
+}
+
+/*
+ * Toggle headings render as <h1/h2/h3 style="display:inline-block"> inside
+ * <summary>. Without this reset, the heading's margin-top pushes it below the
+ * ::marker (▼), so the triangle and the title appear on separate lines.
+ */
+summary h1,
+summary h2,
+summary h3,
+summary h4 {
+	margin-top: 0;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+
+	table.collection-content {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	table.collection-content th,
+	table.collection-content td {
+		overflow-wrap: anywhere;
+	}
+
+	table.collection-content td > .user,
+	table.collection-content td > time {
+		white-space: pre-wrap;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content-wrapper {
+	overflow-x: auto;
+}
+
+@media only print {
+	.collection-content-wrapper {
+		overflow-x: visible;
+	}
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.collection-content td {
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.column-list {
+	display: flex;
+	gap: 46px;
+}
+
+.column {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.column > *:first-child {
+	margin-top: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding-inline: 0.125rem;
+	padding-block: 0.375rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+table {
+	border-collapse: collapse;
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol.numbered-list.numbered-list-digits-2 {
+	padding-inline-start: 2em;
+}
+
+ol.numbered-list.numbered-list-digits-3plus {
+	padding-inline-start: 2.4em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+/*
+ * Render emoji icons using a ::before pseudo-element to keep the glyph
+ * out of the DOM textContent traversal. This avoids double-rendering icons
+ * in callouts and page titles.
+ * NOTE(slim/html-export-pseudo-icons): I can't tagref this because it will
+ * flag as a duplicate tag after codegen.
+ */
+.icon[data-emoji]::before {
+	content: attr(data-emoji);
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.callout img.notion-static-icon {
+	width: 1em;
+	height: 1em;
+}
+
+.callout p {
+	margin: 0;
+}
+
+.callout h1,
+.callout h2,
+.callout h3 {
+	margin: 0 0 0.6rem;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	margin-right: 0.4em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+blockquote.quote-large {
+	font-size: 1.25em;
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.tab {
+	margin: 1.25em 0;
+	padding-inline: 1rem;
+	border: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", "Noto Sans Arabic", "Noto Sans Hebrew", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.highlight-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.highlight-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.highlight-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.highlight-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.highlight-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.highlight-default_background {
+	color: rgba(44, 44, 43, 1);
+}
+.highlight-gray_background {
+	background: rgba(42, 28, 0, 0.07);
+}
+.highlight-brown_background {
+	background: rgba(139, 46, 0, 0.086);
+}
+.highlight-orange_background {
+	background: rgba(224, 101, 1, 0.129);
+}
+.highlight-yellow_background {
+	background: rgba(211, 168, 0, 0.137);
+}
+.highlight-teal_background {
+	background: rgba(0, 100, 45, 0.09);
+}
+.highlight-blue_background {
+	background: rgba(0, 124, 215, 0.094);
+}
+.highlight-purple_background {
+	background: rgba(102, 0, 178, 0.078);
+}
+.highlight-pink_background {
+	background: rgba(197, 0, 93, 0.086);
+}
+.highlight-red_background {
+	background: rgba(223, 22, 0, 0.094);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(125, 122, 117, 1);
+	fill: rgba(125, 122, 117, 1);
+}
+.block-color-brown {
+	color: rgba(159, 118, 90, 1);
+	fill: rgba(159, 118, 90, 1);
+}
+.block-color-orange {
+	color: rgba(210, 123, 45, 1);
+	fill: rgba(210, 123, 45, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 148, 52, 1);
+	fill: rgba(203, 148, 52, 1);
+}
+.block-color-teal {
+	color: rgba(80, 148, 110, 1);
+	fill: rgba(80, 148, 110, 1);
+}
+.block-color-blue {
+	color: rgba(56, 125, 201, 1);
+	fill: rgba(56, 125, 201, 1);
+}
+.block-color-purple {
+	color: rgba(154, 107, 180, 1);
+	fill: rgba(154, 107, 180, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(207, 81, 72, 1);
+	fill: rgba(207, 81, 72, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(240, 239, 237, 1);
+}
+.block-color-brown_background {
+	background: rgba(245, 237, 233, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 235, 222, 1);
+}
+.block-color-yellow_background {
+	background: rgba(249, 243, 220, 1);
+}
+.block-color-teal_background {
+	background: rgba(232, 241, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(229, 242, 252, 1);
+}
+.block-color-purple_background {
+	background: rgba(243, 235, 249, 1);
+}
+.block-color-pink_background {
+	background: rgba(250, 233, 241, 1);
+}
+.block-color-red_background {
+	background: rgba(252, 233, 231, 1);
+}
+.select-value-color-default { background-color: rgba(42, 28, 0, 0.07); }
+.select-value-color-gray { background-color: rgba(28, 19, 1, 0.11); }
+.select-value-color-brown { background-color: rgba(127, 51, 0, 0.156); }
+.select-value-color-orange { background-color: rgba(196, 88, 0, 0.203); }
+.select-value-color-yellow { background-color: rgba(209, 156, 0, 0.282); }
+.select-value-color-green { background-color: rgba(0, 96, 38, 0.156); }
+.select-value-color-blue { background-color: rgba(0, 118, 217, 0.203); }
+.select-value-color-purple { background-color: rgba(92, 0, 163, 0.141); }
+.select-value-color-pink { background-color: rgba(183, 0, 78, 0.152); }
+.select-value-color-red { background-color: rgba(206, 24, 0, 0.164); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style>
+<style>
+@media screen and (max-width: 940px) {
+  body {padding: 0 20px; margin: 24px auto; overflow-wrap: anywhere}
+  .page-title {font-size: clamp(1.75rem, 5.5vw, 2.5rem); line-height: 1.32}
+}
+@media screen and (max-width: 680px) {
+  .column-list {display:block}
+  .column-list .column {width:100% !important}
+  .callout {padding: 12px}
+}
+@media screen {
+  .article-table {max-width:100%; overflow-x:auto}
+  .article-table .simple-table {min-width: 640px}
+  .image img {height:auto}
+}
+</style><link rel="icon" href="../cat.svg"></head><body><article id="151ca81d-39fe-8357-97e2-01e3fcdf7236" class="page sans"><header><h1 class="page-title" dir="auto">第二节作业 三角洲的社交系统对四维度玩家的覆盖情况</h1><p class="page-description" dir="auto"></p></header><div class="page-body"><figure id="7b3ca81d-39fe-822d-b02b-01ca8ff34462" class="image" data-notion-image="4789a7e8025df643.png" dir="ltr"><a href="4789a7e8025df643.png"><img width="1017" height="238" style="width:768px" src="4789a7e8025df643.png"/></a></figure><h1 id="d3fff8aa-5db8-4744-877a-153869ec5321" class="" dir="auto">目录</h1><nav id="2b5ad47d-0fe8-4263-88fa-0480a5d8dbb0" class="table_of_contents" data-notion-toc="" dir="ltr"><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#d3fff8aa-5db8-4744-877a-153869ec5321">目录</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#408ca81d-39fe-809d-bf8a-f41d4a575ffb">总览</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#408ca81d-39fe-80e3-9f7e-cf57972db8b4">游戏内社交系统已有功能</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-8039-b211-ef99f35ddf59">社交系统定义</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-80e2-871f-ea1012449f78">三角洲社交已有功能</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8048-8221-cf5e5c6158b4">连接机制</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8030-bbd0-f22a8bc9a39d">动力机制</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8055-960d-dc34f2e9328a">社交资产</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#408ca81d-39fe-8052-8eac-d6087c539e83">四类玩家需求与覆盖情况</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-8070-adba-f1fc77c28e2d">杀手型玩家</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8081-9b6d-f53cc3884faa">需求</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8075-a5e9-f62bb522660d">覆盖情况</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-80b1-a8ad-c196e13f7927">成就型玩家</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-801e-b07f-d38084987a01">需求</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8084-b760-dcba799b6769">覆盖情况</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-80a6-a690-d8163f96b196">探索型玩家</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-803e-ad3b-e03c8a100864">需求</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8051-8943-e837cf2a2585">覆盖情况</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#408ca81d-39fe-8045-ae90-e4f8a522421f">社交型玩家</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-80ed-a1a5-fb0fcb7221f3">需求</a></div><div class="table_of_contents-item table_of_contents-indent-2"><a class="table_of_contents-link" href="#408ca81d-39fe-8060-b5c7-f7f12eb9802f">覆盖情况</a></div><div class="table_of_contents-item table_of_contents-indent-0"><a class="table_of_contents-link" href="#408ca81d-39fe-806d-b1fd-d8d5409577e4">覆盖度矩阵与优化方案</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#40bca81d-39fe-80a8-a654-d12fe4bd954e">玩家类型-社交功能覆盖度矩阵</a></div><div class="table_of_contents-item table_of_contents-indent-1"><a class="table_of_contents-link" href="#40bca81d-39fe-80fa-ac03-eeb89df31c2f">覆盖盲区与优化方案</a></div></nav><p id="40eca81d-39fe-806c-ab14-cc1412f9cfaa" class="" dir="auto">
+</p><h1 id="408ca81d-39fe-809d-bf8a-f41d4a575ffb" class="" dir="auto">总览</h1><p id="408ca81d-39fe-8013-8a82-f4abddb4ac72" class="" dir="auto">本文内容主要分为以下几个模块：</p><ol type="1" id="408ca81d-39fe-803b-827d-f05c9944ec56" class="numbered-list" start="1" dir="auto"><li>简略概括三角洲目前的社交系统包含哪些功能模块</li></ol><ol type="1" id="408ca81d-39fe-80cd-b309-d4639ce84e81" class="numbered-list" start="2" dir="auto"><li>从四类玩家的四类需求出发，分析游戏社交系统对四类玩家不同需求的满足情况</li></ol><ol type="1" id="408ca81d-39fe-8063-a2d1-dea3b0340b52" class="numbered-list" start="3" dir="auto"><li>绘制覆盖度矩阵图，指出盲区并提供优化方案</li></ol><p id="408ca81d-39fe-80db-b4d6-e1a2d334fb75" class="" dir="auto">
+</p><h1 id="408ca81d-39fe-80e3-9f7e-cf57972db8b4" class="" dir="auto">游戏内社交系统已有功能</h1><h2 id="408ca81d-39fe-8039-b211-ef99f35ddf59" class="" dir="auto">社交系统定义</h2><p id="408ca81d-39fe-808b-a35f-c6a6ba345b4f" class="" dir="auto">在进行具体模块介绍之前，笔者想先给社交系统功能进行分类定义。</p><p id="408ca81d-39fe-800c-b124-e9ee4bf70a9e" class="" dir="auto">游戏的社交系统可以分为以下三种功能模块：</p><ul id="408ca81d-39fe-803d-aa81-c7082fa7aa64" class="bulleted-list" dir="auto"><li style="list-style-type:disc">连接机制——构筑社交工具，连接游戏内的陌生玩家个体 ➡ <strong>破冰到深入连接</strong><ul id="408ca81d-39fe-808b-9b87-c369b15d2cbc" class="bulleted-list" dir="auto"><li style="list-style-type:circle">角色操控：情感动作、表情、语音——方便玩家面对面进行直接的社交表达</li></ul><ul id="408ca81d-39fe-807d-b01d-fcf52f02bd23" class="bulleted-list" dir="auto"><li style="list-style-type:circle">弱关系纽带：匹配、频道、招募版等——方便玩家组成低门槛、高效但具有即时性的临时团体</li></ul><ul id="408ca81d-39fe-80d4-a25c-ecd48d92f536" class="bulleted-list" dir="auto"><li style="list-style-type:circle">强关系纽带：好友、师徒、公会等——在弱连接基础上更进一步的社交空间，玩家之间深度信任，高频互动</li></ul><ul id="408ca81d-39fe-80a8-8329-c8b22af3bb91" class="bulleted-list" dir="auto"><li style="list-style-type:circle">场景连接：主城、家园等——给予玩家舒适的社交场景，营造社交氛围</li></ul></li></ul><ul id="408ca81d-39fe-80bc-922c-dc53e0dbfac5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">动力机制——帮助玩家产生社交共同目标 ➡ <strong>为什么要社交？</strong><ul id="408ca81d-39fe-80b2-aa4d-cc37aed161cf" class="bulleted-list" dir="auto"><li style="list-style-type:circle">职能分工——单人无法cover所有职能，分工合作才更好赢</li></ul><ul id="408ca81d-39fe-80c5-9f00-c1ebce5a925e" class="bulleted-list" dir="auto"><li style="list-style-type:circle">公会战、团队战——利益共同体共同努力争取更多资源或更好成绩，瓜分奖励</li></ul><ul id="408ca81d-39fe-806b-9b7b-c48503f17385" class="bulleted-list" dir="auto"><li style="list-style-type:circle">组队任务——以奖励驱动直接牵引玩家社交</li></ul><ul id="40bca81d-39fe-8000-b8d7-e5fe33bbb92f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">挑战与收集——为了完成某项挑战或收集任务进行社交，如集换卡牌，收集度又会形成新的挑战和社交动力（炫耀心理）</li></ul><ul id="40bca81d-39fe-807d-a47f-cc9d25017a98" class="bulleted-list" dir="auto"><li style="list-style-type:circle">社交玩法——具有社交土壤的玩法结构</li></ul></li></ul><ul id="408ca81d-39fe-805e-ad48-d210e996f23c" class="bulleted-list" dir="auto"><li style="list-style-type:disc">社交资产——丰富玩家社交追求，进一步激发社交驱动力 ➡ <strong>有什么内容可用于社交？</strong><ul id="408ca81d-39fe-802b-90a9-e91391b1af7d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">成就、称号、外观、收集品等可展示的内容——可被人看到、可识别的个性化、荣誉身份证明</li></ul><ul id="408ca81d-39fe-803d-96e6-c795514f3c47" class="bulleted-list" dir="auto"><li style="list-style-type:circle">个人主页、加载页面、击杀页面、排行榜——身份展示窗口</li></ul></li></ul><p id="408ca81d-39fe-8032-bac9-c6a33479daff" class="" dir="auto">
+</p><h2 id="408ca81d-39fe-80e2-871f-ea1012449f78" class="" dir="auto">三角洲社交已有功能</h2><p id="408ca81d-39fe-8004-b6b3-f37bc03b7f5c" class="" dir="auto">接下来会根据三种社交功能模块对三角洲社交已有功能进行简略介绍。</p><h3 id="408ca81d-39fe-8048-8221-cf5e5c6158b4" class="" dir="auto">连接机制</h3><ul id="408ca81d-39fe-80b0-8665-fe150e235b1e" class="bulleted-list" dir="auto"><li style="list-style-type:disc">弱关系纽带<ul id="408ca81d-39fe-80cd-8811-ca28ff89387d" class="bulleted-list" dir="auto"><li style="list-style-type:circle">世界、队伍、招募版频道</li></ul><ul id="408ca81d-39fe-8049-b4c4-cb0c4d1c94c4" class="bulleted-list" dir="auto"><li style="list-style-type:circle">最近同玩列表</li></ul><ul id="408ca81d-39fe-8063-8bb9-d00d6945cf1f" class="bulleted-list" dir="auto"><li style="list-style-type:circle">招募版系统</li></ul><ul id="408ca81d-39fe-8078-bbd2-dced9f847547" class="bulleted-list" dir="auto"><li style="list-style-type:circle">匹配补齐队友</li></ul></li></ul><ul id="408ca81d-39fe-80e3-9b70-e8e1d90a120d" class="bulleted-list" dir="auto"><li style="list-style-type:disc">强关系纽带<ul id="408ca81d-39fe-80ce-be3a-f2c3129728f6" class="bulleted-list" dir="auto"><li style="list-style-type:circle">游戏好友列表、QQ/微信好友列表</li></ul></li></ul><ul id="408ca81d-39fe-80a3-a74b-e472cd27446a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">场景连接<ul id="408ca81d-39fe-800a-84e4-cee5db4e98e3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">主页大厅，显示小队内玩家模型和ID</li></ul></li></ul><ul id="408ca81d-39fe-8086-8d8a-f23e79bdfb14" class="bulleted-list" dir="auto"><li style="list-style-type:disc">角色操控<ul id="408ca81d-39fe-80b3-8f7d-e4f3ea2c5a3b" class="bulleted-list" dir="auto"><li style="list-style-type:circle">情感动作，在局外大厅和局内都可以使用，局外大厅中只能同队伍看到</li></ul><ul id="408ca81d-39fe-80a5-9c2e-f5044197cb98" class="bulleted-list" dir="auto"><li style="list-style-type:circle">手势、干员语音</li></ul><ul id="40bca81d-39fe-802c-b5ac-fbf22d319ba5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">标记系统</li></ul><ul id="408ca81d-39fe-80e5-9f78-ec67bdaf4742" class="bulleted-list" dir="auto"><li style="list-style-type:circle">全队和组队聊天功能</li></ul></li></ul><h3 id="408ca81d-39fe-8030-bbd0-f22a8bc9a39d" class="" dir="auto">动力机制</h3><ul id="408ca81d-39fe-8034-8b93-d61419e4ee74" class="bulleted-list" dir="auto"><li style="list-style-type:disc">职能分工<ul id="408ca81d-39fe-80ea-b077-f13b15ba6c04" class="bulleted-list" dir="auto"><li style="list-style-type:circle">四个兵种位置，分别有不同的特长技能</li></ul><ul id="408ca81d-39fe-8027-a4d2-f243b985e994" class="bulleted-list" dir="auto"><li style="list-style-type:circle">大战场强制匹配4人小队，搜打撤可单人队进入，但单人队也会匹配满编队</li></ul></li></ul><ul id="408ca81d-39fe-8067-b7b1-f8776ac57d29" class="bulleted-list" dir="auto"><li style="list-style-type:disc">组队任务<ul id="408ca81d-39fe-8013-95e5-d755778a3541" class="bulleted-list" dir="auto"><li style="list-style-type:circle">某些活动、常驻活跃任务中，组队游玩足够时间获得一定奖励，或组队游玩可加快任务进度</li></ul></li></ul><ul id="40bca81d-39fe-80a5-ad68-f540fb261804" class="bulleted-list" dir="auto"><li style="list-style-type:disc">挑战与收集<ul id="40bca81d-39fe-80ce-980f-d9746db1b683" class="bulleted-list" dir="auto"><li style="list-style-type:circle">丰富的挑战目标，其中部分需要组队完成</li></ul><ul id="40bca81d-39fe-809b-a985-ddededf540fa" class="bulleted-list" dir="auto"><li style="list-style-type:circle">收藏室图鉴</li></ul></li></ul><ul id="40bca81d-39fe-80f1-98fc-cec821643a4b" class="bulleted-list" dir="auto"><li style="list-style-type:disc">社交玩法<ul id="40bca81d-39fe-80b1-9532-fd932c10ab96" class="bulleted-list" dir="auto"><li style="list-style-type:circle">钓鱼</li></ul><ul id="40bca81d-39fe-80f4-9e9a-c09cc5ec3181" class="bulleted-list" dir="auto"><li style="list-style-type:circle">打牌</li></ul><ul id="40bca81d-39fe-8024-b6ee-cc8653ae7542" class="bulleted-list" dir="auto"><li style="list-style-type:circle">口琴乐器</li></ul><ul id="40bca81d-39fe-80a5-803d-d31b44ce24df" class="bulleted-list" dir="auto"><li style="list-style-type:circle">限时彩蛋活动</li></ul></li></ul><h3 id="408ca81d-39fe-8055-960d-dc34f2e9328a" class="" dir="auto">社交资产</h3><ul id="408ca81d-39fe-80ca-af66-e01b20921ea0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">个性化内容、荣誉身份<ul id="40aca81d-39fe-8022-a7ab-d996f4cdaa90" class="bulleted-list" dir="auto"><li style="list-style-type:circle">段位、称号、常用武器击杀星级</li></ul><ul id="408ca81d-39fe-806d-92d8-e523421cabdd" class="bulleted-list" dir="auto"><li style="list-style-type:circle">成就徽章</li></ul><ul id="408ca81d-39fe-8025-94b1-c987e23a6385" class="bulleted-list" dir="auto"><li style="list-style-type:circle">干员皮肤、名片</li></ul><ul id="408ca81d-39fe-80de-9655-e5f4e74070b5" class="bulleted-list" dir="auto"><li style="list-style-type:circle">头像、军牌</li></ul></li></ul><ul id="408ca81d-39fe-80ff-952f-d376ee24a0bf" class="bulleted-list" dir="auto"><li style="list-style-type:disc">展示窗口<ul id="408ca81d-39fe-800b-a747-c2e290ec5826" class="bulleted-list" dir="auto"><li style="list-style-type:circle">个人主页、数据面板：展示干员形象、头像、军牌等外观，展示段位、KD、五维图证明技术实力</li></ul><ul id="408ca81d-39fe-8006-a120-e74d332e9bf3" class="bulleted-list" dir="auto"><li style="list-style-type:circle">加载页面和击杀页面（被击杀者视角）：展示干员名片、称号、ID</li></ul><ul id="408ca81d-39fe-80b6-b092-e5d1bbe52865" class="bulleted-list" dir="auto"><li style="list-style-type:circle">排行榜：展示干员形象、称号、ID和数据排名</li></ul></li></ul><p id="408ca81d-39fe-8082-ab78-d8ede4201fba" class="" dir="auto">
+</p><h1 id="408ca81d-39fe-8052-8eac-d6087c539e83" class="" dir="auto">四类玩家需求与覆盖情况</h1><h2 id="408ca81d-39fe-8070-adba-f1fc77c28e2d" class="" dir="auto">杀手型玩家</h2><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="40aca81d-39fe-8060-8e06-f67e291188ca" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="40aca81d-39fe-80d4-8c96-f8b610f13480" class="" dir="auto">该类型玩家主要通过击杀、竞争、压制对手（通常为真人玩家）来获得游戏乐趣。</p><p id="40aca81d-39fe-80af-b953-c197765060a3" class="" dir="auto">玩家关键词：数据、荣誉、身份、支配感</p></div></aside><h3 id="408ca81d-39fe-8081-9b6d-f53cc3884faa" class="" dir="auto">需求</h3><ul id="409ca81d-39fe-8049-b942-eeb26d68e6a5" class="bulleted-list" dir="auto"><li style="list-style-type:disc">游戏技术能力转化为可量化、易理解的数据或标识，如段位、mvp、分均伤害、生涯KDA等</li></ul><ul id="408ca81d-39fe-809a-a273-f746c253fcd6" class="bulleted-list" dir="auto"><li style="list-style-type:disc">数据与身份的展示窗口，让别人看到、崇拜，满足优越感</li></ul><h3 id="408ca81d-39fe-8075-a5e9-f62bb522660d" class="" dir="auto">覆盖情况</h3><div class="article-table"><table id="40aca81d-39fe-803f-b740-c1db3f0d0892" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40aca81d-39fe-80ab-b12e-de8cd7703868" dir="ltr"><th id="ze_~" class="block-color-purple_background simple-table-header" style="width:239.66250610351562px">对应社交机制</th><th id="bfP\" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">已覆盖</th><th id="?ZEU" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">未覆盖</th></tr></thead><tbody><tr id="40aca81d-39fe-801a-8046-f4268f2b5266" dir="ltr"><td id="ze_~" class="" style="width:239.66250610351562px">连接机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅弱关系纽带<br/>  1. 招募版显示段位<br/>✅强关系纽带<br/>  1. 好友列表展示等级和段位<br/>✅场景连接<br/>  1. 主页大厅中展示段位，小队成员能看到<br/>✅角色操控<br/>  1. 标记系统➡配合更便捷<br/>  2. 语音系统➡配合更精准</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌弱关系纽带<br/>  1. 最近同玩不显示上局数据<br/>  2. 招募版中显示信息过少，仅用tag来标记小队需求，难以判断小队水平和队伍相性，部分玩家宁愿直接在频道喊话组队<br/><br/></td></tr><tr id="40aca81d-39fe-8035-8014-c2b48c731d0c" dir="ltr"><td id="ze_~" class="" style="width:239.66250610351562px">动力机制</td><td id="bfP\" class="" style="width:239.66666666666666px">/</td><td id="?ZEU" class="" style="width:239.66666666666666px">/</td></tr><tr id="40aca81d-39fe-808c-8dfc-d1ffe5e2a41b" dir="ltr"><td id="ze_~" class="" style="width:239.66250610351562px">社交资产</td><td id="bfP\" class="" style="width:239.66666666666666px">✅个性化、荣誉身份<br/>  1. 段位、称号、常用武器击杀星级<br/>  2. 干员专精名片<br/>  3. 大战场结算显示最佳小队<br/>✅展示窗口<br/>  1. 个人主页-生涯数据面板<br/>  2. 排行榜-击杀榜<br/>  3. 加载页面、被击杀者视角展示称号、精英名片</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌社交奖励、荣誉身份<br/>  1. 搜打撤结算不显示MVP、最佳击杀标识<br/>  2. 结算时没有点赞环节<br/>❌展示窗口<br/>  1. 精彩时刻回放</td></tr></tbody></table></div><h2 id="408ca81d-39fe-80b1-a8ad-c196e13f7927" class="" dir="auto">成就型玩家</h2><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="40aca81d-39fe-80b7-8915-e85c244b2f1b" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="40aca81d-39fe-80f7-98a1-dc7cc5195d2f" class="" dir="auto">该类型玩家主要通过完成游戏设定的挑战或收集目标、逐步积累成果来获得游戏乐趣。</p><p id="40aca81d-39fe-8096-85d5-e104ebc78604" class="" dir="auto">玩家关键词：挑战、收集、成长感</p></div></aside><h3 id="408ca81d-39fe-801e-b07f-d38084987a01" class="" dir="auto">需求</h3><ul id="409ca81d-39fe-80aa-a646-e3ebf97d7675" class="bulleted-list" dir="auto"><li style="list-style-type:disc">挑战和收集目标的丰富性和趣味性</li></ul><ul id="409ca81d-39fe-809c-87c2-c1871ff861d1" class="bulleted-list" dir="auto"><li style="list-style-type:disc">完成挑战后的奖励反馈，积累成长感</li></ul><ul id="409ca81d-39fe-8090-b820-dcf586837c04" class="bulleted-list" dir="auto"><li style="list-style-type:disc">所获奖励与成果的展示空间</li></ul><h3 id="408ca81d-39fe-8084-b760-dcba799b6769" class="" dir="auto">覆盖情况</h3><div class="article-table"><table id="40aca81d-39fe-8033-9c72-e3d584abe64e" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40aca81d-39fe-808a-9d62-d9e04d557387" dir="ltr"><th id="ze_~" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">对应社交机制</th><th id="bfP\" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">已覆盖</th><th id="?ZEU" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">未覆盖</th></tr></thead><tbody><tr id="40aca81d-39fe-8061-bdef-e9cdadf3cd7b" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">连接机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅弱纽带连接<br/>  1. ID前会加上最近一周解锁成就图标，该图标在招募版、频道聊天等地方都能直接看到</td><td id="?ZEU" class="" style="width:239.66666666666666px">/</td></tr><tr id="40aca81d-39fe-80b5-ad7d-c817e93dec6b" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">动力机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅挑战与收集<br/>  1. 个人主页展示收藏室图鉴进度</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌挑战与收集<br/>  1. 收藏室场景只能玩家自己看，不能互相拜访<br/>  2. 没有成就完成度里程碑奖励或展示窗口，无法提供阶段性的牵引——徽章展示槽位有限，通常只能展示最有价值的徽章，而无法展示所有成就的完成度</td></tr><tr id="40aca81d-39fe-8062-b5f8-d41931c4ea32" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">社交资产</td><td id="bfP\" class="" style="width:239.66666666666666px">✅个性化、荣誉身份<br/>  1. 挑战目标丰富：近两百项成就<br/>  2. 成就徽章-徽章升级<br/>✅展示窗口<br/>  1. 个人主页-成就徽章展示栏<br/>  2. 加载页面、被击杀者视角展示自定义佩戴的成就徽章</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌展示窗口<br/>  1. 没有挑战与收集相关的排行榜<br/>  2. 玩家所拥有的高级枪皮和各类收集品没有向他人开放的展示空间</td></tr></tbody></table></div><h2 id="408ca81d-39fe-80a6-a690-d8163f96b196" class="" dir="auto">探索型玩家</h2><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="40aca81d-39fe-8064-8a28-d61351b79e56" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="40aca81d-39fe-80fc-9f19-fa08d3936024" class="" dir="auto">该类型玩家主要通过对地图、玩法上的未知性进行自由探索获得游戏乐趣。</p><p id="40aca81d-39fe-80ab-a4c7-f9f2e10f3ca9" class="" dir="auto">玩家关键词：自由、未知</p></div></aside><h3 id="408ca81d-39fe-803e-ad3b-e03c8a100864" class="" dir="auto">需求</h3><ul id="408ca81d-39fe-808c-a78c-cd9244f3ee01" class="bulleted-list" dir="auto"><li style="list-style-type:disc">地图可探索区域、玩法、交互、隐藏要素、彩蛋上的自由度和丰富度，以满足好奇心</li></ul><ul id="40bca81d-39fe-80c5-9f63-f97a82f0ca71" class="bulleted-list" dir="auto"><li style="list-style-type:disc">沙盒化玩法的研发与分享</li></ul><ul id="40aca81d-39fe-80bf-9b6a-e39470f37e83" class="bulleted-list" dir="auto"><li style="list-style-type:disc">合理而不过度的牵引系统</li></ul><h3 id="408ca81d-39fe-8051-8943-e837cf2a2585" class="" dir="auto">覆盖情况</h3><div class="article-table"><table id="40aca81d-39fe-8025-b05d-f4cac7a763ca" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40aca81d-39fe-8085-b5fa-c12797c114a7" dir="ltr"><th id="ze_~" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">对应社交机制</th><th id="bfP\" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">已覆盖</th><th id="?ZEU" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">未覆盖</th></tr></thead><tbody><tr id="40aca81d-39fe-8054-8dfc-f83533c8bcd3" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">连接机制</td><td id="bfP\" class="" style="width:239.66666666666666px">/</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌弱关系纽带<br/>  1. 没有内置的攻略信息交流共享平台</td></tr><tr id="40aca81d-39fe-80e9-a925-e956f2e9a3b2" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">动力机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅社交玩法<br/>  1. 钓鱼<br/>  2. 打牌<br/>  3. 口琴乐器<br/>  4. 限时彩蛋活动</td><td id="?ZEU" class="" style="width:239.66666666666666px">/</td></tr><tr id="40aca81d-39fe-8050-b176-cfe8605686c9" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">社交资产</td><td id="bfP\" class="" style="width:239.66666666666666px">/</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌个性化、荣誉身份<br/>  1. 缺乏针对探索型玩家的奖励勋章、荣誉称号、排行榜——如前100名完成彩蛋的人给予纪念徽章</td></tr></tbody></table></div><h2 id="408ca81d-39fe-8045-ae90-e4f8a522421f" class="" dir="auto">社交型玩家</h2><aside class="block-color-orange_background callout" data-notion-callout="" data-notion-callout-icon="💡" data-notion-callout-background="orange_background" style="white-space:pre-wrap;display:flex" id="40aca81d-39fe-802d-b657-d363f8a48eb7" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="💡"></span></div><div style="width:100%"><p id="40aca81d-39fe-8003-843b-dcb3c135c7ae" class="" dir="auto">该类型的玩家通过与其他玩家交流、互动、建立关系来获得乐趣，游戏充当了社交载体。</p><p id="40aca81d-39fe-8073-b8dc-df8d95727576" class="" dir="auto">玩家关键词：与他人的深度连接、个性化、仪式感、归属感</p></div></aside><h3 id="408ca81d-39fe-80ed-a1a5-fb0fcb7221f3" class="" dir="auto">需求</h3><ul id="408ca81d-39fe-80c5-9385-dc24590ab857" class="bulleted-list" dir="auto"><li style="list-style-type:disc">便捷易用的社交工具，用于与其他玩家产生连接</li></ul><ul id="40aca81d-39fe-8012-971e-d7e8a59b7e9a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">丰富的社交互动选项或玩法</li></ul><ul id="40aca81d-39fe-801e-a1c2-fca4bbc5bad0" class="bulleted-list" dir="auto"><li style="list-style-type:disc">倡导合作、低压的游玩环境</li></ul><ul id="40aca81d-39fe-8028-9dd3-f62c0dbe9ff2" class="bulleted-list" dir="auto"><li style="list-style-type:disc">安全的社交空间、场景</li></ul><ul id="40aca81d-39fe-8079-b649-fca40e9b0568" class="bulleted-list" dir="auto"><li style="list-style-type:disc">展示自己个性化的窗口，满足分享欲</li></ul><h3 id="408ca81d-39fe-8060-b5c7-f7f12eb9802f" class="" dir="auto">覆盖情况</h3><div class="article-table"><table id="40aca81d-39fe-80d8-9621-e150150e60a7" class="simple-table" dir="ltr"><thead class="simple-table-header"><tr id="40aca81d-39fe-807f-b023-c45263a127f9" dir="ltr"><th id="ze_~" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">对应社交机制</th><th id="bfP\" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">已覆盖</th><th id="?ZEU" class="block-color-purple_background simple-table-header" style="width:239.66666666666666px">未覆盖</th></tr></thead><tbody><tr id="40aca81d-39fe-8019-9c01-f1daa6e50750" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">连接机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅弱关系纽带<br/>  1. 世界、队伍、招募版频道<br/>  2. 最近同玩列表<br/>  3. 招募版系统<br/>  4. 匹配补齐队友<br/>✅场景连接<br/>  1. 主页大厅，显示小队内玩家模型，可做情感动作<br/>✅强关系纽带<br/>  1. 游戏好友列表、QQ/微信好友列表<br/>✅场景连接<br/>  1. 主页大厅<br/>✅角色操控<br/>  1. 情感动作<br/>  2. 手势、干员语音<br/>  3. 标记系统<br/>  4. 全队和组队聊天功能<br/></td><td id="?ZEU" class="" style="width:239.66666666666666px">❌弱关系纽带➡强关系纽带<br/>  1. 一局游戏结束时没有一键邀请组队、再来一局等功能，如遇到认可的队友，加好友操作繁琐，社交深化链路不畅<br/>  2. 搜打撤中如遇到认可的非队友玩家，加好友途径只有：用某个特定瞄具查看对方id并自行记忆、杀死对方拿到带对方id的军牌<br/>  3. 招募版和频道功能简单，缺乏定制化空间<br/>❌场景连接<br/>  1. 主页大厅仅限小队好友可互动，缺乏更大更安全、互动选项更丰富的社交空间，如家园一类</td></tr><tr id="40aca81d-39fe-8097-a041-e96512c2c4a8" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">动力机制</td><td id="bfP\" class="" style="width:239.66666666666666px">✅社交玩法<br/>  1. 钓鱼<br/>  2. 打牌<br/>  3. 口琴乐器<br/>  4. 限时彩蛋活动</td><td id="?ZEU" class="" style="width:239.66666666666666px">/</td></tr><tr id="40aca81d-39fe-8012-bc2a-f08178ee6b84" dir="ltr"><td id="ze_~" class="" style="width:239.66666666666666px">社交资产</td><td id="bfP\" class="" style="width:239.66666666666666px">✅个性化、荣誉身份<br/>  1. 头像、军牌等主页个性化装扮<br/>  2. 干员皮肤和名片<br/>  3. 个人主页可被点赞<br/>✅展示空间<br/>  1. 头像、军牌等个性化内容在个人主页或在好友列表、最近同玩列表中可见<br/>  2. 干员皮肤和名片会在加载页面显示，金皮为仅队友和自己可见，红皮为所有人可见</td><td id="?ZEU" class="" style="width:239.66666666666666px">❌展示空间<br/>  1. 局内和结算界面查看队友个人主页不便捷，且无法直接查看当局非队友玩家的个人主页，头像和军牌等个性化装扮的曝光度不足，容易被忽略<br/>  2. 没有向他人分享游戏日常和个性化的内置渠道</td></tr></tbody></table></div><h1 id="408ca81d-39fe-806d-b1fd-d8d5409577e4" class="" dir="auto">覆盖度矩阵与优化方案</h1><h2 id="40bca81d-39fe-80a8-a654-d12fe4bd954e" class="" dir="auto">玩家类型-社交功能覆盖度矩阵</h2><figure id="40fca81d-39fe-80ad-b3fd-e03d70e70e91" class="image" data-notion-image="599695e4c24296ea.png" dir="ltr"><a href="599695e4c24296ea.png"><img width="6484" height="6396" loading="lazy" style="width:6484px" src="599695e4c24296ea.png"/></a></figure><h2 id="40bca81d-39fe-80fa-ac03-eeb89df31c2f" class="" dir="auto">覆盖盲区与优化方案</h2><p id="40bca81d-39fe-8091-b246-fffe1ef6b5e8" class="" dir="auto">一句话概括三角洲的社交系统：作为一款节奏偏紧凑的射击游戏，其社交系统功能较为基础且克制，彰显“工具”本色。</p><p id="40cca81d-39fe-8060-9fcb-f3800dc7880f" class="" dir="auto">从开发者访谈中可以得知，游戏上线之初主要考虑的目标受众是搜打撤和战术射击的核心用户，即杀手型、成就型玩家是开发团队做设计时关注的重点，但随着上线后DAU来到5000万级别，游戏慢慢地在往平台化转变，此时社交就不能仅仅作为“游玩工具”存在，而会向“游玩目的”偏移。多元化、沙盒化和进一步培养社交土壤是游戏后续更新的关注重心。</p><p id="40cca81d-39fe-80ec-9fce-fe20b074030f" class="" dir="auto">（采访来源：<a href="https://mp.weixin.qq.com/s/vsLNycWW7AK_EuSmOY2lrA">https://mp.weixin.qq.com/s/vsLNycWW7AK_EuSmOY2lrA</a>）</p><p id="40cca81d-39fe-805f-a3b4-ee861ca2a4a2" class="" dir="auto">在社交功能覆盖矩阵中，可以看到，对杀手型和成就型玩家的覆盖度虽仍有盲区，但玩家需求基本得到满足，而社交系统对于探索型和社交型玩家尚且简陋，对这两类玩家需求未能很好地做深度挖掘和覆盖。</p><p id="40dca81d-39fe-8077-8231-c728a54874f7" class="" dir="auto">
+</p><p id="40cca81d-39fe-80ed-a801-dfdbb5b63451" class="" dir="auto">在进行盲区阐述之前，首先想讨论以下问题：</p><aside class="block-color-teal_background callout" data-notion-callout="" data-notion-callout-icon="❓" data-notion-callout-background="teal_background" style="white-space:pre-wrap;display:flex" id="40cca81d-39fe-8095-b545-f17972379386" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="❓"></span></div><div style="width:100%"><p id="40cca81d-39fe-8073-9ad6-e7cc11174f6d" class="" dir="auto">玩家在什么时候是社交欲望巅峰期——关系到玩家社交动机和社交功能应该出现的时机</p><p id="40cca81d-39fe-80f2-a9b5-c43e4a048c59" class="" dir="auto">社交欲望巅峰期：</p><ul id="40cca81d-39fe-803e-92b1-c675a1871264" class="bulleted-list" dir="auto"><li style="list-style-type:disc">对局结算时➡遇到有意思的人或愉快的合作伙伴，想要延续游戏体验</li></ul><ul id="40cca81d-39fe-80a0-93e3-cd20093f078a" class="bulleted-list" dir="auto"><li style="list-style-type:disc">取得成绩时➡取得最高段位、达成某个成就、收集到新物品时，想找人炫耀和交流</li></ul><ul id="40cca81d-39fe-8020-9b1d-c0e6b12a1e12" class="bulleted-list" dir="auto"><li style="list-style-type:disc">获得新外观和个性化装扮时➡让别人看看我的新衣服</li></ul><ul id="40cca81d-39fe-803a-a262-e69ace1abf64" class="bulleted-list" dir="auto"><li style="list-style-type:disc">在游玩过程中遇到个人解决不了的苦难时➡找人求助</li></ul><ul id="40cca81d-39fe-80a9-af0d-d4a6bad1ad8f" class="bulleted-list" dir="auto"><li style="list-style-type:disc">游戏内缺乏更多追求时➡希望通过社交来创造不一样的游玩体验</li></ul><p id="40eca81d-39fe-802c-8b33-d02f1154a2cd" class="" dir="auto">在玩家期望进行社交行为时，如果社交系统内的链路中断或不畅，则会大幅降低社交转化率。</p><p id="40cca81d-39fe-800b-ac41-e89e26bafe7b" class="" dir="auto">关键的社交转化节点——在节点中入手进行社交系统改进会收获更好的成效。</p></div></aside><p id="40cca81d-39fe-8074-85eb-ff9a634b5ebf" class="" dir="auto">同时，玩法框架的迭代过程缓慢且不确定因子多，所以笔者在指出的盲区中将暂时把所谓“玩法不足”放在一边，而更关注改善社交工具和场景相关问题，提出的优化方案也尽可能在原有设计基础上进行改良，方案尽可能高效、可落地。</p><p id="40cca81d-39fe-80f3-9f8a-ef561585c870" class="" dir="auto">根据以上原则，下面将挑选其中三个盲区进行阐述。</p><p id="40dca81d-39fe-803a-96bd-d81771b0fb80" class="" dir="auto">
+</p><blockquote id="40cca81d-39fe-80cc-b407-c42c4bec36dc" class="" dir="auto">盲区一：针对探索型、社交型玩家➡连接机制盲区：缺少内置攻略与分享交流平台</blockquote><p id="40dca81d-39fe-8013-a83c-e02d741f7fb4" class="" dir="auto">现在游戏中已有世界、招募、小队、私聊频道，但世界频道鱼龙混杂且并非所有在线玩家都在同一频道内，招募板功能难用导致招募频道利用率也很低。</p><p id="40cca81d-39fe-801c-9d3c-f8534356ccda" class="" dir="auto">💡优化：</p><ul id="40cca81d-39fe-80e1-83c1-e2b3561e2147" class="bulleted-list" dir="auto"><li style="list-style-type:disc">基于原有频道功能上增加定制化频道：同好频道、兴趣小组</li></ul><p id="40dca81d-39fe-80c0-9378-e38add4d5873" class="" dir="auto">射击游戏由于玩法框架原因，更专注局内的游玩，而局外社交相对传统MMO而言更轻量化。</p><p id="40dca81d-39fe-80f7-8787-e68cc0751d8d" class="" dir="auto">定制化玩家频道不像传统意义上公会、战队这样的组织，需要玩家投入过多时间和精力去经营，它旨在玩家需要时提供社交选择，由玩家自行筛选和决定加入哪一个兴趣小组，并且不需要在其中投入精力经营。</p><p id="40dca81d-39fe-808e-97b1-ef69cf770c89" class="" dir="auto">玩家可以自行寻找感兴趣的频道，在频道里进行信息分享、交流，也可以直接在频道里摇人组队。如此一来，可以在一定程度上解决探索型玩家信息共享难、社交型玩家交友分享难的问题。</p><p id="40dca81d-39fe-80c7-aebf-e359019242ec" class="" dir="auto">在设计频道功能过程中，除了频道建立、查找、基础聊天功能外，还需要关注一些玩家常用的便捷操作，如一键发送任务点坐标以便攻略分享、一键组队功能等。</p><div id="40dca81d-39fe-8077-a3e4-f159eed8bcd8" class="column-list" data-notion-column-list="" dir="auto"><div id="40dca81d-39fe-802f-8853-c96beb00bf0b" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="40cca81d-39fe-80de-acb3-e8161292ce61" class="image" data-notion-image="8a2dca4ea09b3554.png" dir="ltr"><a href="8a2dca4ea09b3554.png"><img width="564" height="541" loading="lazy" style="width:384px" src="8a2dca4ea09b3554.png"/></a><figcaption>燕云十六声-内置攻略助手提供大世界解密攻略，内容应是策划预设好的</figcaption></figure></div><div id="40dca81d-39fe-8083-a54b-c29838e4abeb" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="40cca81d-39fe-8038-b218-fbb7ec134add" class="image" data-notion-image="63b66a49b6e5cfb8.jpg" dir="ltr"><a href="63b66a49b6e5cfb8.jpg"><img width="1200" height="1545" loading="lazy" style="width:288px" src="63b66a49b6e5cfb8.jpg"/></a><figcaption>塔塔冒险队-定制化玩家频道查找</figcaption></figure></div></div><div id="40dca81d-39fe-803c-bdca-e7185fdb9c16" class="column-list" data-notion-column-list="" dir="auto"><div id="40dca81d-39fe-80ae-bea1-efcb886bc3a1" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="40cca81d-39fe-80b4-9249-f1dee81793c3" class="image" data-notion-image="9702f35808513b66.png" dir="ltr"><a href="9702f35808513b66.png"><img width="534" height="888" loading="lazy" style="width:288px" src="9702f35808513b66.png"/></a><figcaption>塔塔冒险队-大型玩法组队频道</figcaption></figure></div><div id="40dca81d-39fe-805b-990c-d48a5b4cc2a8" style="width:50%" class="column" data-notion-column-ratio="0.5" dir="auto"><figure id="40cca81d-39fe-8075-9fd3-d673796ebb4a" class="image" data-notion-image="f5f6db0537c4d56f.png" dir="ltr"><a href="f5f6db0537c4d56f.png"><img width="545" height="887" loading="lazy" style="width:288px" src="f5f6db0537c4d56f.png"/></a><figcaption>塔塔冒险队-换卡玩法频道</figcaption></figure></div></div><aside class="block-color-red_background callout" data-notion-callout="" data-notion-callout-icon="⚠️" data-notion-callout-background="red_background" style="white-space:pre-wrap;display:flex" id="40dca81d-39fe-8064-b62e-c062289660f4" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚠️"></span></div><div style="width:100%"><p id="40dca81d-39fe-80d4-bb72-dba5586f5505" class="" dir="auto">存在阻碍或隐患</p><ul id="40dca81d-39fe-80c4-95c6-cbe865632ac7" class="bulleted-list" dir="auto"><li style="list-style-type:disc">玩家频道风控问题</li></ul></div></aside><p id="40dca81d-39fe-80d4-8c62-fb08c6bd901e" class="" dir="auto">
+</p><blockquote id="40cca81d-39fe-803f-85af-f8b5b48589ad" class="" dir="auto">盲区二：针对社交型玩家➡连接机制盲区：结交新朋友困难</blockquote><p id="40dca81d-39fe-8009-a381-f27d6778e72d" class="" dir="auto">射击游戏与人发生连接的时刻通常是在局内，三角洲是一个沙盒化的游戏，局内玩家之间未必是竞争关系，尤其现在增加了打牌、钓鱼、吹口琴等休闲玩法后，在小队外也能遇到志同道合的伙伴。</p><p id="40dca81d-39fe-8018-843b-cd729a38d9b8" class="" dir="auto">三角洲中加好友需要知道对方ID，也许是出于写实化战斗包装的考虑，目前想要得知非小队成员ID的方式只有两个：用某一特定瞄具查看玩家头顶ID（该瞄具在枪械改装中并不常用）、杀死对方后舔包看铭牌。两种方式中前一项繁琐，后一项明显不符合交友逻辑。</p><p id="40cca81d-39fe-80b2-87d7-fd62ed9875c2" class="" dir="auto">💡优化：</p><ul id="40cca81d-39fe-80ca-85fd-cddf4df0fb82" class="bulleted-list" dir="auto"><li style="list-style-type:disc">局内可以主动交换铭牌，等待对局结束后可直接添加好友</li></ul><p id="40dca81d-39fe-80cd-9fce-e9e008221de0" class="" dir="auto">如此设计既能保持原有的写实化包装，又能提供新的互动和交友选项。该设计不像“附近人语音”那样让非小队成员间直接沟通，一定程度上也避免了非法组队的问题。</p><aside class="block-color-red_background callout" data-notion-callout="" data-notion-callout-icon="⚠️" data-notion-callout-background="red_background" style="white-space:pre-wrap;display:flex" id="40dca81d-39fe-80cf-8fc4-ffa2105ee772" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚠️"></span></div><div style="width:100%"><p id="40dca81d-39fe-807d-a1cf-e2839cc028ac" class="" dir="auto">存在阻碍或隐患</p><ul id="40dca81d-39fe-8075-9052-d7df2e259744" class="bulleted-list" dir="auto"><li style="list-style-type:disc">RMT灰产问题，局内交易物品，局外加好友交易金钱？</li></ul></div></aside><p id="40cca81d-39fe-8033-aff8-eae2f8e32606" class="" dir="auto">
+</p><blockquote id="40cca81d-39fe-8083-ae70-f53f55aaf51b" class="" dir="auto">盲区三：针对成就型、社交型玩家➡反馈、连接机制盲区：社交场景缺失，收藏室不能互访</blockquote><p id="40dca81d-39fe-80c9-b81a-cea6d5a6d269" class="" dir="auto">游戏内已有收藏室功能，收藏室是一个独立的、可进入的地图房间，里面可以展示玩家摸到的大红、限定收集品和枪械，但仅限玩家本人能进入。</p><p id="40cca81d-39fe-80cf-b756-f28d6a60138e" class="" dir="auto">💡优化：</p><ul id="40cca81d-39fe-8009-bfd6-fe63f02440be" class="bulleted-list" dir="auto"><li style="list-style-type:disc">基于收藏室功能上做可互访的家园系统</li></ul><p id="40cca81d-39fe-8042-bd82-fdb72496ec89" class="" dir="auto">家园系统支持玩家自己行布置收藏品展柜，并增加各类升级效果，如更多家具样式、染色、音乐，甚至是解锁更多检视动作、藏品外观等。目前游戏内虽然也有展柜升级功能，但效果仅为给展柜增加射灯，与高昂的升级代价相比，吸引力不足，无法很好地消耗玩家仓库囤货。若有更多升级效果且升级需要消耗玩家仓库的哈夫币和大红资源，则能构成一个比较健康的资源循环，减缓经济膨胀。</p><p id="40dca81d-39fe-8058-86a2-c9e4bc00dded" class="" dir="auto">此外，玩家之间可以互访家园，参观他人的布置和收集进度。可以在好友列表直接互访，也可以在公频分享访问码。与此同时，家园场景也是一个适合社交互动的场所，弥补了社交场景缺失问题，存在建构更多休闲社交玩法的可能性。这样一来，成就型玩家能在家园系统中找到成长感，也丰富了成果展示窗口；社交型玩家在家园场景中可以找到更大的社交空间，而不局限于原有的主页大厅社交。</p><p id="40dca81d-39fe-8079-b5eb-f7bf7f0c8829" class="" dir="auto">值得一提的是：三角洲行动的前瞻公告中已公布要做家园系统，将于明年年初上线。在前瞻公布前已有该优化设想，以上仅为个人设想简案，未参考其前瞻公布的具体设计内容。</p><aside class="block-color-red_background callout" data-notion-callout="" data-notion-callout-icon="⚠️" data-notion-callout-background="red_background" style="white-space:pre-wrap;display:flex" id="40dca81d-39fe-805a-b974-dcf758cb4965" dir="ltr"><div style="font-size:1.5em"><span class="icon" data-emoji="⚠️"></span></div><div style="width:100%"><p id="40dca81d-39fe-804f-b036-d86502e45e4e" class="" dir="auto">存在阻碍或隐患</p><ul id="40dca81d-39fe-804a-815b-dda765989966" class="bulleted-list" dir="auto"><li style="list-style-type:disc">产能不足导致对家园玩法、家园道具的供给不足，导致家园简陋、更新过慢，吸引力低，达不到社交展示效果</li></ul></div></aside></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
